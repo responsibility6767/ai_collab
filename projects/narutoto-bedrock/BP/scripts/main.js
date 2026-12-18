@@ -9,6 +9,9 @@ const ITEMS = {
   "§c火遁·豪火球之術§r": "fire",
   "§b雷遁·千鳥§r": "chidori",
   "§9水遁·水龍彈之術§r": "water",
+  "§d影分身之術§r": "clone",
+  "§f瞬身之術§r": "teleport",
+  "§4氏族瞳術§r": "dojutsu",
 };
 
 function get(p, k, d) { const v = p.getDynamicProperty("nrt:" + k); return v === undefined ? d : v; }
@@ -26,10 +29,13 @@ function giveKit(p) {
   give(p, "minecraft:prismarine_crystals", "§b雷遁·千鳥§r");
   give(p, "minecraft:heart_of_the_sea", "§9水遁·水龍彈之術§r");
   give(p, "minecraft:arrow", "§7苦無§r");
+  give(p, "minecraft:ender_pearl", "§f瞬身之術§r");
+  give(p, "minecraft:spider_eye", "§4氏族瞳術§r");
 }
 
 world.afterEvents.playerSpawn.subscribe((e) => {
   const p = e.player;
+  if (get(p, "given", false) && !get(p, "given_v03", false)) { set(p, "given_v03", true); give(p, "minecraft:ender_pearl", "§f瞬身之術§r"); give(p, "minecraft:spider_eye", "§4氏族瞳術§r"); }
   if (!get(p, "given", false)) { set(p, "given", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
 });
 
@@ -47,31 +53,41 @@ function panel(p) {
   const res = Math.min(4, Math.floor(lv / 10));
   new ActionFormData().title("忍者面板")
     .body(`氏族：${clan}\n屬性：${nature}遁\n等級：${lv}（經驗 ${xp}/${lv * 100}）\n查克拉：${Math.floor(get(p, "chakra", 100))}/${maxChakra(p)}\n忍術點：${pts}\n抗性：${res}\n\n擊殺生物獲得忍者經驗，升級得忍術點。`)
-    .button("關閉").show(p);
+    .button(get(p, "learned_clone", false) ? "影分身之術（已學會）" : "學習影分身之術（2 忍術點）")
+    .button("關閉").show(p).then(r => {
+      if (r.canceled || r.selection !== 0) return;
+      if (get(p, "learned_clone", false)) return;
+      const pts = get(p, "points", 0);
+      if (pts < 2) { p.sendMessage("§c忍術點不足（需要 2 點）"); return; }
+      set(p, "points", pts - 2); set(p, "learned_clone", true);
+      give(p, "minecraft:echo_shard", "§d影分身之術§r");
+      p.sendMessage("§a學會影分身之術！長按物品施放（查克拉 30）。");
+    });
 }
 
-function spend(p, cost) {
+function spend(p, cost, nature) {
+  if (nature && get(p, "nature", "") === nature) cost = Math.ceil(cost * 0.7);
   const c = get(p, "chakra", 100);
   if (c < cost) { p.sendMessage(`§c查克拉不足（需要 ${cost}，目前 ${Math.floor(c)}）`); return false; }
   set(p, "chakra", c - cost); return true;
 }
 
 function castFire(p) {
-  if (!spend(p, 20)) return;
+  if (!spend(p, 20, "火")) return;
   const d = p.getViewDirection(), loc = p.location;
   const fb = p.dimension.spawnEntity("minecraft:small_fireball", { x: loc.x + d.x, y: loc.y + 1.5, z: loc.z + d.z });
   fb.applyImpulse({ x: d.x * 1.2, y: d.y * 1.2, z: d.z * 1.2 });
   p.sendMessage("§c火遁·豪火球之術！");
 }
 function castChidori(p) {
-  if (!spend(p, 25)) return;
+  if (!spend(p, 25, "雷")) return;
   p.addEffect("speed", 100, { amplifier: 2, showParticles: true });
   const hit = p.getBlockFromViewDirection({ maxDistance: 12 });
   if (hit) p.dimension.spawnEntity("minecraft:lightning_bolt", hit.block.location);
   p.sendMessage("§b雷遁·千鳥！");
 }
 function castWater(p) {
-  if (!spend(p, 20)) return;
+  if (!spend(p, 20, "水")) return;
   const d = p.getViewDirection(), loc = p.location;
   for (const e of p.dimension.getEntities({ location: loc, maxDistance: 8 })) {
     if (e.id === p.id) continue;
@@ -82,6 +98,30 @@ function castWater(p) {
   p.sendMessage("§9水遁·水龍彈之術！");
 }
 
+function castClone(p) {
+  if (!get(p, "learned_clone", false)) { p.sendMessage("§e尚未學會影分身之術：在忍者面板用 2 點忍術點學習。"); return; }
+  if (!spend(p, 30)) return;
+  for (let i = 0; i < 2; i++) {
+    const c = p.dimension.spawnEntity("minecraft:zombie", { x: p.location.x + (i ? 2 : -2), y: p.location.y, z: p.location.z });
+    c.nameTag = "§d影分身§r"; c.addTag("nrt_clone");
+    system.runTimeout(() => { try { c.kill(); } catch {} }, 600);
+  }
+  p.sendMessage("§d影分身之術！");
+}
+function castTeleport(p) {
+  if (!spend(p, 15)) return;
+  const d = p.getViewDirection();
+  p.teleport({ x: p.location.x + d.x * 8, y: p.location.y + 1, z: p.location.z + d.z * 8 });
+  p.sendMessage("§f瞬身之術！");
+}
+function castDojutsu(p) {
+  const clan = get(p, "clan", "");
+  if (clan === "宇智波") { if (!spend(p, 10)) return; p.addEffect("night_vision", 600, { amplifier: 0, showParticles: false }); p.addEffect("speed", 200, { amplifier: 1 }); p.sendMessage("§4寫輪眼開眼！"); }
+  else if (clan === "日向") { if (!spend(p, 10)) return; for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 32 })) if (e.id !== p.id) e.addEffect("glowing", 200, { amplifier: 0 }); p.sendMessage("§f白眼！周圍生物現形。"); }
+  else if (clan === "漩渦") { set(p, "chakra", maxChakra(p)); p.sendMessage("§6漩渦一族查克拉爆發，查克拉全滿！"); }
+  else p.sendMessage("§7無氏族沒有瞳術，靠忍術點學更多忍術吧。");
+}
+
 world.afterEvents.itemUse.subscribe((e) => {
   const kind = ITEMS[e.itemStack.nameTag]; if (!kind) return;
   const p = e.source;
@@ -90,6 +130,9 @@ world.afterEvents.itemUse.subscribe((e) => {
   else if (kind === "fire") castFire(p);
   else if (kind === "chidori") castChidori(p);
   else if (kind === "water") castWater(p);
+  else if (kind === "clone") castClone(p);
+  else if (kind === "teleport") castTeleport(p);
+  else if (kind === "dojutsu") castDojutsu(p);
 });
 
 world.afterEvents.entityDie.subscribe((e) => {
@@ -102,7 +145,7 @@ world.afterEvents.entityDie.subscribe((e) => {
 
 system.runInterval(() => {
   for (const p of world.getAllPlayers()) {
-    const c = Math.min(maxChakra(p), get(p, "chakra", 100) + 2);
+    const c = Math.min(maxChakra(p), get(p, "chakra", 100) + (get(p, "clan", "") === "漩渦" ? 4 : 2));
     set(p, "chakra", c);
     p.onScreenDisplay.setActionBar(`§b查克拉 ${Math.floor(c)}/${maxChakra(p)} §7| §6Lv.${get(p, "level", 1)}`);
   }
