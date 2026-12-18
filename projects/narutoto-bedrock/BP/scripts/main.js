@@ -35,6 +35,7 @@ const ITEMS = {
   "§5須佐能乎§r": "susanoo",
   "§c九尾查克拉模式§r": "kurama",
   "§2DNA注射器§r": "dna",
+  "§c仇恨鎖定§r": "lock",
 };
 
 function get(p, k, d) { const v = p.getDynamicProperty("nrt:" + k); return v === undefined ? d : v; }
@@ -79,6 +80,10 @@ function giveKit(p) {
 
 world.afterEvents.playerSpawn.subscribe((e) => {
   const p = e.player;
+  if (get(p, "given", false) && !get(p, "given_v10", false)) { set(p, "given_v10", true);
+    for (const n of Object.keys(JUTSU)) give(p, "minecraft:paper", n);
+    give(p, "minecraft:compass", "§c仇恨鎖定§r");
+    p.sendMessage("§a忍術卷軸補齊至 66 種，獲得仇恨鎖定。"); }
   if (get(p, "given", false) && !get(p, "given_v09", false)) { set(p, "given_v09", true);
     for (const n of Object.keys(JUTSU)) give(p, "minecraft:paper", n);
     give(p, "minecraft:flint", "手裏劍"); give(p, "minecraft:tnt", "起爆符"); give(p, "minecraft:diamond_sword", "草薙劍");
@@ -89,7 +94,7 @@ world.afterEvents.playerSpawn.subscribe((e) => {
   if (get(p, "given", false) && !get(p, "given_v05", false)) { set(p, "given_v05", true); give(p, "minecraft:nether_star", "§5氏族秘術§r"); give(p, "minecraft:feather", "§2風遁·大突破§r"); give(p, "minecraft:stone", "§6土遁·裂地掌§r"); give(p, "minecraft:bell", "§e忍者老師召喚§r"); }
   if (get(p, "given", false) && !get(p, "given_v04", false)) { set(p, "given_v04", true); give(p, "minecraft:wind_charge", "§a風遁·螺旋丸§r"); give(p, "minecraft:dirt", "§6土遁·土流壁§r"); give(p, "minecraft:map", "§e任務卷軸§r"); give(p, "minecraft:totem_of_undying", "§c叛忍召喚卷軸§r"); }
   if (get(p, "given", false) && !get(p, "given_v03", false)) { set(p, "given_v03", true); give(p, "minecraft:ender_pearl", "§f瞬身之術§r"); give(p, "minecraft:spider_eye", "§4氏族瞳術§r"); }
-  if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "given_v04", true); set(p, "given_v05", true); set(p, "given_v06", true); set(p, "given_v07", true); set(p, "given_v08", true); set(p, "given_v09", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
+  if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "given_v04", true); set(p, "given_v05", true); set(p, "given_v06", true); set(p, "given_v07", true); set(p, "given_v08", true); set(p, "given_v09", true); set(p, "given_v10", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
 });
 
 function chooseClan(p) {
@@ -326,6 +331,7 @@ function castSpecial(p, kind) {
   else if (kind === "heal") { if (!spend(p, 25)) return; p.addEffect("regeneration", 200, { amplifier: 2 }); p.sendMessage("§d醫療忍術，傷勢恢復中。"); }
   else if (kind === "susanoo") { if (get(p, "clan", "") !== "宇智波") { p.sendMessage("§7只有宇智波一族能使用須佐能乎。"); return; } if (!spend(p, 50)) return; p.addEffect("resistance", 400, { amplifier: 3 }); p.addEffect("strength", 400, { amplifier: 2 }); burst(p, "minecraft:mob_portal", 64, 3, 4); p.sendMessage("§5須佐能乎！"); }
   else if (kind === "kurama") { if (!get(p, "jinchuriki", false)) { p.sendMessage("§7你還不是人柱力：擊敗九尾後封印即可成為人柱力。"); return; } p.addEffect("speed", 600, { amplifier: 2 }); p.addEffect("strength", 600, { amplifier: 2 }); set(p, "chakra", maxChakra(p) * 2); spiral(p, "minecraft:basic_flame_particle"); burst(p, "minecraft:basic_flame_particle", 48, 2, 2.5); p.sendMessage("§c九尾查克拉模式！"); }
+  else if (kind === "lock") { const hit = p.getEntitiesFromViewDirection({ maxDistance: 32 })[0]; if (hit) { hit.entity.addEffect("glowing", 400, { amplifier: 0 }); p.sendMessage(`§c已鎖定 ${hit.entity.nameTag || hit.entity.typeId}`); } else p.sendMessage("§7準星沒有目標。"); }
   else if (kind === "dna") { const others = NATURES.filter(n => n !== get(p, "nature", "") && n !== get(p, "nature2", "")); if (!others.length) { p.sendMessage("§7已擁有全部屬性。"); return; } const n = others[Math.floor(Math.random() * others.length)]; if (!get(p, "nature2", "")) set(p, "nature2", n); p.sendMessage(`§2DNA移植成功！獲得${n}遁屬性。`); }
 }
 
@@ -338,6 +344,22 @@ const JUTSU = {
   "幻術·魔幻枷杭之術": ["幻", 25, 3, 8], "封印術·四象封印": ["封", 30, 5, 8], "通靈術·蛤蟆": ["通", 35, 0, 0],
   "通靈術·萬蛇": ["通", 35, 0, 0], "通靈術·蛞蝓": ["通", 35, 0, 0],
 };
+
+Object.assign(JUTSU, {
+  "火遁·灰積燒": ["火", 22, 9, 9], "火遁·頭刻苦": ["火", 30, 14, 11], "火遁·豪炎之術": ["火", 26, 12, 10],
+  "水遁·水陣壁": ["水", 16, 3, 6], "水遁·水斷波": ["水", 28, 13, 12], "水遁·霧隱之術": ["水", 18, 2, 14],
+  "雷遁·雷虎通殺": ["雷", 28, 14, 10], "雷遁·雷遁鎧甲": ["雷", 24, 4, 4], "雷遁·黑雷": ["雷", 34, 17, 10],
+  "風遁·風塵之術": ["風", 18, 7, 9], "風遁·大鐮鼬": ["風", 26, 12, 11], "風遁·壓害": ["風", 32, 15, 12],
+  "土遁·土流大河": ["土", 24, 10, 10], "土遁·岩宿崩": ["土", 30, 14, 9], "土遁·硬化術": ["土", 16, 2, 4],
+  "幻術·奈落見之術": ["幻", 18, 2, 8], "幻術·黑暗行之術": ["幻", 30, 4, 12],
+  "醫療·掌仙術": ["醫", 25, 0, 4], "封印·五行封印": ["封", 35, 6, 8],
+  "體術·木葉旋風": ["體", 10, 8, 4], "體術·獅子連彈": ["體", 18, 13, 4], "體術·表蓮華": ["體", 28, 18, 4],
+  "通靈術·忍犬": ["通", 25, 0, 0], "通靈術·猿魔": ["通", 40, 0, 0],
+  "血繼·冰遁魔鏡冰晶": ["血", 35, 16, 10], "血繼·熔遁溶怪之術": ["血", 35, 16, 10],
+  "血繼·沸遁巧霧之術": ["血", 35, 15, 10], "血繼·木遁樹界降誕": ["血", 50, 20, 16],
+  "瞳術·神威": ["瞳", 40, 18, 12], "瞳術·月讀": ["瞳", 40, 14, 10], "瞳術·別天神": ["瞳", 60, 10, 10],
+});
+
 function castGeneric(p, name) {
   const [nature, cost, dmg, range] = JUTSU[name];
   const needInt = dmg >= 20 ? 20 : dmg >= 14 ? 15 : dmg >= 10 ? 10 : 0;
@@ -351,14 +373,15 @@ function castGeneric(p, name) {
   } else {
     for (const e of p.dimension.getEntities({ location: p.location, maxDistance: range })) {
       if (e.id === p.id || e.hasTag("nrt_clone")) continue;
-      e.applyDamage(dmg + get(p, "nin", 0), { damagingEntity: p, cause: "magic" });
+      e.applyDamage(dmg + get(p, "nin", 0) + Math.floor(get(p, "prof_" + name, 0) / 20), { damagingEntity: p, cause: "magic" });
       if (nature === "火") e.setOnFire(5);
       if (nature === "雷") e.addEffect("slowness", 60, { amplifier: 2 });
       if (nature === "幻") e.addEffect("blindness", 200, { amplifier: 0 });
       if (nature === "封") { e.addEffect("slowness", 300, { amplifier: 4 }); e.addEffect("weakness", 300, { amplifier: 3 }); }
     }
   }
-  burst(p, PARTICLES[nature] || "minecraft:basic_smoke_particle", 32, 2); beam(p, PARTICLES[nature] || "minecraft:basic_smoke_particle", range || 6); p.sendMessage(`§b${name}！`);
+  burst(p, PARTICLES[nature] || "minecraft:basic_smoke_particle", 32, 2); beam(p, PARTICLES[nature] || "minecraft:basic_smoke_particle", range || 6); set(p, "prof_" + name, get(p, "prof_" + name, 0) + 1);
+  p.sendMessage(`§b${name}！熟練度 ${get(p, "prof_" + name, 0)}`);
 }
 const WEAPONS = { "手裏劍": "shuriken", "起爆符": "explosive", "草薙劍": "sword" };
 function useWeapon(p, name) {
@@ -414,7 +437,7 @@ world.afterEvents.itemUse.subscribe((e) => {
   else if (kind === "kyubi") summonKyubi(p);
   else if (kind === "biju") summonBiju(p);
   else if (kind === "akatsuki") summonAkatsuki(p);
-  else if (["jump","waterwalk","substitute","gates","hiraishin","sage","heal","susanoo","kurama","dna"].includes(kind)) castSpecial(p, kind);
+  else if (["jump","waterwalk","substitute","gates","hiraishin","sage","heal","susanoo","kurama","dna","lock"].includes(kind)) castSpecial(p, kind);
   else if (kind === "potion") { set(p, "chakra", maxChakra(p)); p.sendMessage("§b查克拉全滿！"); }
 });
 
