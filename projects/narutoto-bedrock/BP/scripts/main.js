@@ -30,19 +30,15 @@ function giveKit(p) {
 
 world.afterEvents.playerSpawn.subscribe((e) => {
   const p = e.player;
-  if (!get(p, "given", false)) { set(p, "given", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」選擇氏族與屬性。"); }
+  if (!get(p, "given", false)) { set(p, "given", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
 });
 
-async function chooseClan(p) {
-  const f = new ActionFormData().title("選擇氏族").body("選擇你的氏族（之後可在面板查看）");
-  CLANS.forEach(c => f.button(c));
-  const r = await f.show(p); if (r.canceled) return;
-  set(p, "clan", CLANS[r.selection]);
-  const f2 = new ActionFormData().title("選擇查克拉屬性").body("選擇你的查克拉屬性");
-  NATURES.forEach(n => f2.button(n + "遁"));
-  const r2 = await f2.show(p); if (r2.canceled) return;
-  set(p, "nature", NATURES[r2.selection]);
-  p.sendMessage(`§a你已成為${CLANS[r.selection]}一族的忍者，查克拉屬性：${NATURES[r2.selection]}遁！長按忍術物品施放，長按忍者面板查看狀態。`);
+function chooseClan(p) {
+  if (get(p, "clan", "")) { p.sendMessage(`§e你已經是${get(p,"clan","")}一族，屬性${get(p,"nature","")}遁。氏族與屬性為隨機決定，不可更改。`); return; }
+  const clan = CLANS[Math.floor(Math.random() * CLANS.length)];
+  const nature = NATURES[Math.floor(Math.random() * NATURES.length)];
+  set(p, "clan", clan); set(p, "nature", nature);
+  p.sendMessage(`§a命運決定！你成為${clan}一族的忍者，查克拉屬性：${nature}遁！長按忍術物品施放，長按忍者面板查看狀態。`);
 }
 
 function panel(p) {
