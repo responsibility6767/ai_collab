@@ -119,6 +119,7 @@ function panel(p) {
     .button("商店：買查克拉藥水（100$）")
     .button("商店：買忍術點（500$）")
     .button("商店：買DNA注射器（800$）")
+    .button("商店：忍者裝備組（600$）")
     .button("關閉").show(p).then(r => {
       if (r.canceled) return;
       if (r.selection >= 1 && r.selection <= 5) { const a = get(p, "attr", 0); if (a < 1) { p.sendMessage("§c屬性點不足"); return; } set(p, "attr", a - 1);
@@ -129,6 +130,9 @@ function panel(p) {
       if (r.selection === 7) { const m = get(p, "money", 0); if (m < 100) { p.sendMessage("§c金錢不足（需要 100$）"); return; } set(p, "money", m - 100); give(p, "minecraft:potion", "§b查克拉藥水§r"); p.sendMessage("§a買到查克拉藥水，長按使用回復全部查克拉。"); return; }
       if (r.selection === 8) { const m = get(p, "money", 0); if (m < 500) { p.sendMessage("§c金錢不足（需要 500$）"); return; } set(p, "money", m - 500); set(p, "points", get(p, "points", 0) + 1); p.sendMessage("§a忍術點 +1"); return; }
       if (r.selection === 9) { const m = get(p, "money", 0); if (m < 800) { p.sendMessage("§c金錢不足（需要 800$）"); return; } set(p, "money", m - 800); give(p, "minecraft:stick", "§2DNA注射器§r"); p.sendMessage("§a買到DNA注射器，長按使用獲得新屬性。"); return; }
+      if (r.selection === 10) { const m = get(p, "money", 0); if (m < 600) { p.sendMessage("§c金錢不足（需要 600$）"); return; } set(p, "money", m - 600);
+        give(p, "minecraft:iron_helmet", "§f忍者護額§r"); give(p, "minecraft:iron_chestplate", "§f上忍背心§r"); give(p, "minecraft:iron_leggings", "§f忍者褲§r"); give(p, "minecraft:iron_boots", "§f忍者鞋§r");
+        p.sendMessage("§a買到忍者裝備組：護額、上忍背心、忍者褲、忍者鞋。"); return; }
       if (r.selection !== 0) return;
       if (get(p, "learned_clone", false)) return;
       const pts = get(p, "points", 0);
@@ -268,13 +272,16 @@ function summonSensei(p) {
 }
 
 function buildVillage(p) {
+  const village = get(p, "village", "木葉村");
+  const wall = village === "砂隱村" ? "minecraft:sandstone" : village === "霧隱村" ? "minecraft:stone_bricks" : "minecraft:oak_planks";
+  const roof = village === "砂隱村" ? "minecraft:smooth_sandstone" : village === "霧隱村" ? "minecraft:deepslate_tiles" : "minecraft:dark_oak_planks";
   const dim = p.dimension, ox = Math.floor(p.location.x) + 6, oz = Math.floor(p.location.z), oy = Math.floor(p.location.y);
   const set = (x, y, z, t) => { try { dim.getBlock({ x: ox + x, y: oy + y, z: oz + z }).setType(t); } catch {} };
   // 三棟小屋
   for (const hx of [0, 8, 16]) {
-    for (let x = 0; x < 5; x++) for (let z = 0; z < 5; z++) { set(hx + x, -1, z, "minecraft:oak_planks"); set(hx + x, 4, z, "minecraft:dark_oak_planks"); }
+    for (let x = 0; x < 5; x++) for (let z = 0; z < 5; z++) { set(hx + x, -1, z, "minecraft:oak_planks"); set(hx + x, 4, z, roof); }
     for (let y = 0; y < 4; y++) for (let x = 0; x < 5; x++) { set(hx + x, y, 0, "minecraft:oak_log"); set(hx + x, y, 4, "minecraft:oak_log"); }
-    for (let y = 0; y < 4; y++) for (let z = 0; z < 5; z++) { set(hx, y, z, "minecraft:oak_planks"); set(hx + 4, y, z, "minecraft:oak_planks"); }
+    for (let y = 0; y < 4; y++) for (let z = 0; z < 5; z++) { set(hx, y, z, wall); set(hx + 4, y, z, wall); }
     set(hx + 2, 0, 0, "minecraft:air"); set(hx + 2, 1, 0, "minecraft:air");
     set(hx + 1, 2, 0, "minecraft:glass"); set(hx + 3, 2, 0, "minecraft:glass");
     set(hx + 2, 3, 2, "minecraft:lantern");
@@ -283,7 +290,7 @@ function buildVillage(p) {
   for (let i = 0; i < 22; i++) set(i, -1, -3, "minecraft:gravel");
   for (let y = 0; y < 6; y++) { set(-2, y, -3, "minecraft:oak_log"); set(22, y, -3, "minecraft:oak_log"); }
   for (let i = -2; i <= 22; i++) set(i, 6, -3, "minecraft:dark_oak_planks");
-  p.sendMessage("§a忍者村建造完成！三棟小屋、村門與道路。");
+  p.sendMessage(`§a${village}風格忍者村建造完成！三棟小屋、村門與道路。`);
 }
 function summonKyubi(p) {
   const b = p.dimension.spawnEntity("nrt:kyubi", { x: p.location.x + 8, y: p.location.y, z: p.location.z });
@@ -292,10 +299,10 @@ function summonKyubi(p) {
   p.sendMessage("§c九尾出現了！擊敗它獲得 500 經驗、1000$ 與忍術點。");
 }
 
-const BIJU = ["一尾守鶴","二尾又旅","三尾磯撫","四尾孫悟空","五尾穆王","六尾犀犬","七尾重明","八尾牛鬼"];
+const BIJU = [["nrt:shukaku","一尾守鶴"],["nrt:matatabi","二尾又旅"],["nrt:isobu","三尾磯撫"],["nrt:son","四尾孫悟空"],["nrt:kokuo","五尾穆王"],["nrt:saiken","六尾犀犬"],["nrt:chomei","七尾重明"],["nrt:gyuki","八尾牛鬼"]];
 function summonBiju(p) {
-  const name = BIJU[Math.floor(Math.random() * BIJU.length)];
-  const b = p.dimension.spawnEntity("minecraft:ravager", { x: p.location.x + 8, y: p.location.y, z: p.location.z });
+  const [eid, name] = BIJU[Math.floor(Math.random() * BIJU.length)];
+  const b = p.dimension.spawnEntity(eid, { x: p.location.x + 8, y: p.location.y, z: p.location.z });
   b.nameTag = `§c${name}§r`; b.addTag("nrt_biju");
   b.addEffect("strength", 999999, { amplifier: 1 });
   p.sendMessage(`§c${name}出現了！擊敗得 300 經驗與 600$。`);

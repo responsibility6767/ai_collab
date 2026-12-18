@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "nrt:kokuo",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/kokuo"
+      },
+      "geometry": {
+        "default": "geometry.nrt_kyubi"
+      },
+      "animations": {
+        "walk": "animation.nrt_kyubi.walk"
+      },
+      "scripts": {
+        "animate": [
+          "walk"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#e65c00",
+        "overlay_color": "#1a1a2e"
+      }
+    }
+  }
+}
