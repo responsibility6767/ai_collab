@@ -41,6 +41,7 @@ const ITEMS = {
   "§6大蛇丸召喚§r": "orochimaru",
   "§e三代火影召喚§r": "hiruzen",
   "§c我愛羅尾獸化§r": "gaara",
+  "§5有名忍者召喚§r": "famous",
 };
 
 function get(p, k, d) { const v = p.getDynamicProperty("nrt:" + k); return v === undefined ? d : v; }
@@ -85,6 +86,10 @@ function giveKit(p) {
 
 world.afterEvents.playerSpawn.subscribe((e) => {
   const p = e.player;
+  if (get(p, "given", false) && !get(p, "given_v12", false)) { set(p, "given_v12", true);
+    for (const n of Object.keys(JUTSU)) give(p, "minecraft:paper", n);
+    give(p, "minecraft:netherite_ingot", "§5有名忍者召喚§r");
+    p.sendMessage("§a疾風傳有名忍術與人物加入：佩恩、斑、鼬、卡卡西等。"); }
   if (get(p, "given", false) && !get(p, "given_v11", false)) { set(p, "given_v11", true);
     give(p, "minecraft:ender_eye", "§5穢土轉生§r"); give(p, "minecraft:wither_skeleton_skull", "§7屍鬼封盡§r");
     give(p, "minecraft:egg", "§6大蛇丸召喚§r"); give(p, "minecraft:golden_helmet", "§e三代火影召喚§r"); give(p, "minecraft:sand", "§c我愛羅尾獸化§r");
@@ -103,7 +108,7 @@ world.afterEvents.playerSpawn.subscribe((e) => {
   if (get(p, "given", false) && !get(p, "given_v05", false)) { set(p, "given_v05", true); give(p, "minecraft:nether_star", "§5氏族秘術§r"); give(p, "minecraft:feather", "§2風遁·大突破§r"); give(p, "minecraft:stone", "§6土遁·裂地掌§r"); give(p, "minecraft:bell", "§e忍者老師召喚§r"); }
   if (get(p, "given", false) && !get(p, "given_v04", false)) { set(p, "given_v04", true); give(p, "minecraft:wind_charge", "§a風遁·螺旋丸§r"); give(p, "minecraft:dirt", "§6土遁·土流壁§r"); give(p, "minecraft:map", "§e任務卷軸§r"); give(p, "minecraft:totem_of_undying", "§c叛忍召喚卷軸§r"); }
   if (get(p, "given", false) && !get(p, "given_v03", false)) { set(p, "given_v03", true); give(p, "minecraft:ender_pearl", "§f瞬身之術§r"); give(p, "minecraft:spider_eye", "§4氏族瞳術§r"); }
-  if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "given_v04", true); set(p, "given_v05", true); set(p, "given_v06", true); set(p, "given_v07", true); set(p, "given_v08", true); set(p, "given_v09", true); set(p, "given_v10", true); set(p, "given_v11", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
+  if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "given_v04", true); set(p, "given_v05", true); set(p, "given_v06", true); set(p, "given_v07", true); set(p, "given_v08", true); set(p, "given_v09", true); set(p, "given_v10", true); set(p, "given_v11", true); set(p, "given_v12", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
 });
 
 function chooseClan(p) {
@@ -345,6 +350,7 @@ function castSpecial(p, kind) {
   else if (kind === "orochimaru") { const b=p.dimension.spawnEntity("nrt:ninja",{x:p.location.x+6,y:p.location.y,z:p.location.z}); b.nameTag="§6大蛇丸§r"; b.addTag("nrt_boss"); b.addEffect("strength",999999,{amplifier:2}); b.addEffect("regeneration",999999,{amplifier:1}); p.sendMessage("§6大蛇丸出現了！"); }
   else if (kind === "hiruzen") { const b=p.dimension.spawnEntity("nrt:ninja",{x:p.location.x+3,y:p.location.y,z:p.location.z}); b.nameTag="§e三代火影§r"; b.addTag("nrt_clone"); b.setDynamicProperty("nrt:owner",p.id); p.sendMessage("§e三代火影前來助戰！"); }
   else if (kind === "gaara") { const b=p.dimension.spawnEntity("nrt:shukaku",{x:p.location.x+8,y:p.location.y,z:p.location.z}); b.nameTag="§c我愛羅·尾獸化§r"; b.addTag("nrt_biju"); p.sendMessage("§c我愛羅尾獸化，守鶴現身！"); }
+  else if (kind === "famous") { const names = Object.keys(FAMOUS); const name = names[Math.floor(Math.random() * names.length)]; const [str, res] = FAMOUS[name]; const b = p.dimension.spawnEntity("nrt:ninja", { x: p.location.x + 6, y: p.location.y, z: p.location.z }); b.nameTag = `§5${name}§r`; b.addTag("nrt_boss"); b.addEffect("strength", 999999, { amplifier: str }); b.addEffect("resistance", 999999, { amplifier: res }); burst(p, "minecraft:mob_portal", 40, 2.5); p.sendMessage(`§5${name}出現了！擊敗得大量經驗。`); }
   else if (kind === "lock") { const hit = p.getEntitiesFromViewDirection({ maxDistance: 32 })[0]; if (hit) { hit.entity.addEffect("glowing", 400, { amplifier: 0 }); p.sendMessage(`§c已鎖定 ${hit.entity.nameTag || hit.entity.typeId}`); } else p.sendMessage("§7準星沒有目標。"); }
   else if (kind === "dna") { const others = NATURES.filter(n => n !== get(p, "nature", "") && n !== get(p, "nature2", "")); if (!others.length) { p.sendMessage("§7已擁有全部屬性。"); return; } const n = others[Math.floor(Math.random() * others.length)]; if (!get(p, "nature2", "")) set(p, "nature2", n); p.sendMessage(`§2DNA移植成功！獲得${n}遁屬性。`); }
 }
@@ -373,6 +379,22 @@ Object.assign(JUTSU, {
   "血繼·沸遁巧霧之術": ["血", 35, 15, 10], "血繼·木遁樹界降誕": ["血", 50, 20, 16],
   "瞳術·神威": ["瞳", 40, 18, 12], "瞳術·月讀": ["瞳", 40, 14, 10], "瞳術·別天神": ["瞳", 60, 10, 10],
 });
+
+
+Object.assign(JUTSU, {
+  "佩恩·神羅天征": ["瞳", 45, 20, 14], "佩恩·地爆天星": ["瞳", 60, 26, 16], "佩恩·萬象天引": ["瞳", 35, 12, 12],
+  "宇智波斑·豪火滅卻": ["火", 50, 24, 16], "宇智波斑·天礙震星": ["瞳", 70, 32, 18],
+  "卡卡西·雷切": ["雷", 35, 20, 5], "綱手·百豪之術": ["醫", 40, 0, 4],
+  "我愛羅·砂瀑送葬": ["土", 40, 22, 10], "鹿丸·影子模仿術": ["陰", 25, 4, 12],
+  "迪達拉·C4迦樓羅": ["爆", 55, 28, 16], "鬼鮫·大鮫彈之術": ["水", 40, 20, 12],
+  "奇拉比·雷犁熱刀": ["雷", 35, 20, 5], "千手柱間·木遁花樹界降臨": ["血", 60, 24, 18],
+  "大筒木輝夜·共殺灰骨": ["血", 70, 34, 12], "六道·地爆天星": ["瞳", 80, 36, 20],
+});
+const FAMOUS = {
+  "宇智波鼬": [2,1], "宇智波斑": [3,2], "宇智波帶土": [2,2], "旗木卡卡西": [1,1],
+  "自來也": [2,1], "綱手": [2,2], "佩恩": [3,2], "迪達拉": [1,0], "赤砂之蠍": [1,1],
+  "飛段": [1,1], "角都": [2,1], "干柿鬼鮫": [2,1], "波風水門": [2,0], "千手柱間": [3,2],
+};
 
 function castGeneric(p, name) {
   const [nature, cost, dmg, range] = JUTSU[name];
@@ -451,7 +473,7 @@ world.afterEvents.itemUse.subscribe((e) => {
   else if (kind === "kyubi") summonKyubi(p);
   else if (kind === "biju") summonBiju(p);
   else if (kind === "akatsuki") summonAkatsuki(p);
-  else if (["jump","waterwalk","substitute","gates","hiraishin","sage","heal","susanoo","kurama","dna","lock","edo","shiki","orochimaru","hiruzen","gaara"].includes(kind)) castSpecial(p, kind);
+  else if (["jump","waterwalk","substitute","gates","hiraishin","sage","heal","susanoo","kurama","dna","lock","edo","shiki","orochimaru","hiruzen","gaara","famous"].includes(kind)) castSpecial(p, kind);
   else if (kind === "potion") { set(p, "chakra", maxChakra(p)); p.sendMessage("§b查克拉全滿！"); }
 });
 
