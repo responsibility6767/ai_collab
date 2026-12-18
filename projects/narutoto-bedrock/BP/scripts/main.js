@@ -185,7 +185,7 @@ function spend(p, cost, nature) {
 function castFire(p) {
   if (!spend(p, 20, "火")) return;
   const d = p.getViewDirection(), loc = p.location;
-  const fb = p.dimension.spawnEntity("minecraft:small_fireball", { x: loc.x + d.x, y: loc.y + 1.5, z: loc.z + d.z });
+  const fb = shootModel(p, "nrt:fireball", 0.9, 10 + get(p, "str", 0)); p.dimension.spawnEntity("minecraft:small_fireball", { x: loc.x + d.x, y: loc.y + 1.5, z: loc.z + d.z });
   fb.applyImpulse({ x: d.x * 1.2, y: d.y * 1.2, z: d.z * 1.2 });
   sfx(p, "nrt.fire"); beam(p, PARTICLES["火"], 12); burst(p, PARTICLES["火"]); p.sendMessage("§c火遁·豪火球之術！");
 }
@@ -205,7 +205,7 @@ function castWater(p) {
     e.applyDamage(6 + get(p, "str", 0), { damagingEntity: p, cause: "magic" });
   }
   p.runCommand("particle minecraft:water_splash_particle ~ ~1 ~");
-  sfx(p, "nrt.water"); beam(p, PARTICLES["水"], 10); burst(p, PARTICLES["水"], 32, 2); p.sendMessage("§9水遁·水龍彈之術！");
+  sfx(p, "nrt.water"); shootModel(p, "nrt:waterdragon", 0.8, 12); beam(p, PARTICLES["水"], 10); burst(p, PARTICLES["水"], 32, 2); p.sendMessage("§9水遁·水龍彈之術！");
 }
 
 function castClone(p) {
@@ -423,6 +423,26 @@ Object.assign(JUTSU, {
   "忍者聯軍·聯合忍術": ["聯", 55, 26, 16], "六道·陰陽遁": ["瞳", 65, 30, 14],
 });
 
+const MOVING = [];
+function shootModel(p, type, speed, damage) {
+  const v = p.getViewDirection();
+  const e = p.dimension.spawnEntity(type, { x: p.location.x + v.x * 2, y: p.location.y + 1.5, z: p.location.z + v.z * 2 });
+  MOVING.push({ e, v, speed, damage, owner: p, life: 40 });
+}
+system.runInterval(() => {
+  for (let i = MOVING.length - 1; i >= 0; i--) {
+    const m = MOVING[i];
+    try {
+      m.life--;
+      m.e.teleport({ x: m.e.location.x + m.v.x * m.speed, y: m.e.location.y + m.v.y * m.speed, z: m.e.location.z + m.v.z * m.speed });
+      m.e.dimension.spawnParticle("minecraft:basic_flame_particle", m.e.location);
+      for (const t of m.e.dimension.getEntities({ location: m.e.location, maxDistance: 2 })) {
+        if (t.id !== m.owner.id && t.id !== m.e.id && t.typeId !== "minecraft:item") { t.applyDamage(m.damage, { cause: "projectile", damagingEntity: m.owner }); m.life = 0; }
+      }
+      if (m.life <= 0) { m.e.remove(); MOVING.splice(i, 1); }
+    } catch { MOVING.splice(i, 1); }
+  }
+}, 2);
 function castGeneric(p, name) {
   const [nature, cost, dmg, range] = JUTSU[name];
   const needInt = dmg >= 20 ? 20 : dmg >= 14 ? 15 : dmg >= 10 ? 10 : 0;
