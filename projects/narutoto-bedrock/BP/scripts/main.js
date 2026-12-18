@@ -12,6 +12,10 @@ const ITEMS = {
   "§d影分身之術§r": "clone",
   "§f瞬身之術§r": "teleport",
   "§4氏族瞳術§r": "dojutsu",
+  "§a風遁·螺旋丸§r": "rasengan",
+  "§6土遁·土流壁§r": "wall",
+  "§e任務卷軸§r": "mission",
+  "§c叛忍召喚卷軸§r": "boss",
 };
 
 function get(p, k, d) { const v = p.getDynamicProperty("nrt:" + k); return v === undefined ? d : v; }
@@ -31,12 +35,16 @@ function giveKit(p) {
   give(p, "minecraft:arrow", "§7苦無§r");
   give(p, "minecraft:ender_pearl", "§f瞬身之術§r");
   give(p, "minecraft:spider_eye", "§4氏族瞳術§r");
+  give(p, "minecraft:wind_charge", "§a風遁·螺旋丸§r");
+  give(p, "minecraft:dirt", "§6土遁·土流壁§r");
+  give(p, "minecraft:map", "§e任務卷軸§r");
 }
 
 world.afterEvents.playerSpawn.subscribe((e) => {
   const p = e.player;
+  if (get(p, "given", false) && !get(p, "given_v04", false)) { set(p, "given_v04", true); give(p, "minecraft:wind_charge", "§a風遁·螺旋丸§r"); give(p, "minecraft:dirt", "§6土遁·土流壁§r"); give(p, "minecraft:map", "§e任務卷軸§r"); }
   if (get(p, "given", false) && !get(p, "given_v03", false)) { set(p, "given_v03", true); give(p, "minecraft:ender_pearl", "§f瞬身之術§r"); give(p, "minecraft:spider_eye", "§4氏族瞳術§r"); }
-  if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
+  if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "given_v04", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
 });
 
 function chooseClan(p) {
@@ -51,11 +59,17 @@ function panel(p) {
   const clan = get(p, "clan", "未選擇"), nature = get(p, "nature", "未選擇");
   const lv = get(p, "level", 1), xp = get(p, "xp", 0), pts = get(p, "points", 0);
   const res = Math.min(4, Math.floor(lv / 10));
+  const rank = lv >= 30 ? "影" : lv >= 20 ? "上忍" : lv >= 10 ? "中忍" : lv >= 5 ? "下忍" : "忍者學校學生";
   new ActionFormData().title("忍者面板")
-    .body(`氏族：${clan}\n屬性：${nature}遁\n等級：${lv}（經驗 ${xp}/${lv * 100}）\n查克拉：${Math.floor(get(p, "chakra", 100))}/${maxChakra(p)}\n忍術點：${pts}\n抗性：${res}\n\n擊殺生物獲得忍者經驗，升級得忍術點。`)
+    .body(`氏族：${clan}\n屬性：${nature}遁\n等級：${lv}（經驗 ${xp}/${lv * 100}）\n查克拉：${Math.floor(get(p, "chakra", 100))}/${maxChakra(p)}\n忍術點：${pts}　屬性點：${get(p, "attr", 0)}\n階級：${rank}　金錢：${get(p, "money", 0)}$\n抗性：${res}　力量加成：${get(p, "str", 0)}\n\n擊殺生物獲得忍者經驗，升級得忍術點與屬性點。`)
     .button(get(p, "learned_clone", false) ? "影分身之術（已學會）" : "學習影分身之術（2 忍術點）")
+    .button("分配屬性點：力量 +1（1 屬性點）")
+    .button("重抽氏族與屬性（3 忍術點）")
     .button("關閉").show(p).then(r => {
-      if (r.canceled || r.selection !== 0) return;
+      if (r.canceled) return;
+      if (r.selection === 1) { const a = get(p, "attr", 0); if (a < 1) { p.sendMessage("§c屬性點不足"); return; } set(p, "attr", a - 1); set(p, "str", get(p, "str", 0) + 1); p.sendMessage(`§a力量提升！目前力量加成 ${get(p, "str", 0)}`); return; }
+      if (r.selection === 2) { const pts2 = get(p, "points", 0); if (pts2 < 3) { p.sendMessage("§c忍術點不足（需要 3 點）"); return; } set(p, "points", pts2 - 3); set(p, "clan", ""); set(p, "nature", ""); chooseClan(p); return; }
+      if (r.selection !== 0) return;
       if (get(p, "learned_clone", false)) return;
       const pts = get(p, "points", 0);
       if (pts < 2) { p.sendMessage("§c忍術點不足（需要 2 點）"); return; }
@@ -92,7 +106,7 @@ function castWater(p) {
   for (const e of p.dimension.getEntities({ location: loc, maxDistance: 8 })) {
     if (e.id === p.id) continue;
     e.applyKnockback(d.x, d.z, 2.5, 0.6);
-    e.applyDamage(6, { damagingEntity: p, cause: "magic" });
+    e.applyDamage(6 + get(p, "str", 0), { damagingEntity: p, cause: "magic" });
   }
   p.runCommand("particle minecraft:water_splash_particle ~ ~1 ~");
   p.sendMessage("§9水遁·水龍彈之術！");
@@ -125,6 +139,41 @@ function castDojutsu(p) {
   else p.sendMessage("§7無氏族沒有瞳術，靠忍術點學更多忍術吧。");
 }
 
+function castRasengan(p) {
+  if (!spend(p, 30, "風")) return;
+  const d = p.getViewDirection();
+  for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 4 })) {
+    if (e.id === p.id || e.hasTag("nrt_clone")) continue;
+    e.applyDamage(14 + get(p, "str", 0), { damagingEntity: p, cause: "magic" });
+    e.applyKnockback(d.x, d.z, 3, 0.8);
+  }
+  p.runCommand("particle minecraft:basic_smoke_particle ~ ~1 ~");
+  p.sendMessage("§a風遁·螺旋丸！");
+}
+function castWall(p) {
+  if (!spend(p, 15, "土")) return;
+  const d = p.getViewDirection();
+  const bx = Math.floor(p.location.x + d.x * 3), bz = Math.floor(p.location.z + d.z * 3), by = Math.floor(p.location.y);
+  for (let y = 0; y < 3; y++) for (let i = -1; i <= 1; i++) {
+    const x = Math.abs(d.x) > Math.abs(d.z) ? bx : bx + i;
+    const z = Math.abs(d.x) > Math.abs(d.z) ? bz + i : bz;
+    try { p.dimension.getBlock({ x, y: by + y, z }).setType("minecraft:dirt"); } catch {}
+  }
+  p.sendMessage("§6土遁·土流壁！");
+}
+function mission(p) {
+  if (get(p, "mission_need", 0) > 0) { p.sendMessage(`§e進行中任務：擊殺 ${get(p, "mission_need", 0)} 個生物（${get(p, "mission_done", 0)}/${get(p, "mission_need", 0)}）`); return; }
+  const need = 5 + Math.floor(Math.random() * 6);
+  set(p, "mission_need", need); set(p, "mission_done", 0);
+  p.sendMessage(`§a接下任務：擊殺 ${need} 個生物，完成獎勵 200$ 與 50 經驗。`);
+}
+function summonBoss(p) {
+  const b = p.dimension.spawnEntity("minecraft:zombie", { x: p.location.x + 5, y: p.location.y, z: p.location.z });
+  b.nameTag = "§c叛忍§r"; b.addTag("nrt_boss");
+  b.addEffect("speed", 999999, { amplifier: 1 }); b.addEffect("strength", 999999, { amplifier: 1 });
+  p.sendMessage("§c叛忍出現了！擊敗他獲得大量經驗與金錢。");
+}
+
 world.afterEvents.itemUse.subscribe((e) => {
   const kind = ITEMS[e.itemStack.nameTag]; if (!kind) return;
   const p = e.source;
@@ -136,20 +185,29 @@ world.afterEvents.itemUse.subscribe((e) => {
   else if (kind === "clone") castClone(p);
   else if (kind === "teleport") castTeleport(p);
   else if (kind === "dojutsu") castDojutsu(p);
+  else if (kind === "rasengan") castRasengan(p);
+  else if (kind === "wall") castWall(p);
+  else if (kind === "mission") mission(p);
+  else if (kind === "boss") summonBoss(p);
 });
 
 world.afterEvents.entityDie.subscribe((e) => {
   if (e.deadEntity.typeId === "minecraft:player") {
     const p = e.deadEntity; let xp = get(p, "xp", 0) - 50, lv = get(p, "level", 1);
     if (xp < 0) { if (lv > 1) { lv--; xp += lv * 100; } else xp = 0; }
-    set(p, "xp", xp); set(p, "level", lv);
+    set(p, "xp", xp); set(p, "level", lv); set(p, "money", Math.max(0, get(p, "money", 0) - 100)); p.sendMessage("§c死亡懲罰：-50 經驗、-100$");
     return;
   }
   const killer = e.damageSource.damagingEntity;
   if (!killer || killer.typeId !== "minecraft:player") return;
-  let xp = get(killer, "xp", 0) + 10, lv = get(killer, "level", 1);
-  while (xp >= lv * 100) { xp -= lv * 100; lv++; set(killer, "points", get(killer, "points", 0) + 2); killer.sendMessage(`§6忍者等級提升！目前 ${lv} 等，忍術點 +2`); }
+  let xp = get(killer, "xp", 0) + (e.deadEntity.hasTag("nrt_boss") ? 100 : 10), lv = get(killer, "level", 1);
+  while (xp >= lv * 100) { xp -= lv * 100; lv++; set(killer, "points", get(killer, "points", 0) + 2); set(killer, "attr", get(killer, "attr", 0) + 5); killer.sendMessage(`§6忍者等級提升！目前 ${lv} 等，忍術點 +2，屬性點 +5`); }
   set(killer, "xp", xp); set(killer, "level", lv);
+  set(killer, "money", get(killer, "money", 0) + 10);
+  const need = get(killer, "mission_need", 0);
+  if (need > 0) { const done = get(killer, "mission_done", 0) + 1; set(killer, "mission_done", done);
+    if (done >= need) { set(killer, "mission_need", 0); set(killer, "mission_done", 0); set(killer, "money", get(killer, "money", 0) + 200); set(killer, "xp", get(killer, "xp", 0) + 50); killer.sendMessage("§a任務完成！獎勵 200$ 與 50 忍者經驗。"); }
+    else killer.sendMessage(`§e任務進度 ${done}/${need}`); }
 });
 
 system.runInterval(() => {
@@ -175,6 +233,8 @@ system.runInterval(() => {
   for (const p of world.getAllPlayers()) {
     const c = Math.min(maxChakra(p), get(p, "chakra", 100) + (get(p, "clan", "") === "漩渦" ? 4 : 2));
     set(p, "chakra", c);
+    const res2 = Math.min(4, Math.floor(get(p, "level", 1) / 10));
+    if (res2 > 0) p.addEffect("resistance", 40, { amplifier: res2 - 1, showParticles: false });
     p.onScreenDisplay.setActionBar(`§b查克拉 ${Math.floor(c)}/${maxChakra(p)} §7| §6Lv.${get(p, "level", 1)}`);
   }
 }, 20);
