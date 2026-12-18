@@ -461,6 +461,34 @@ function beam(p, particle, dist = 10) {
   }
 }
 
+const NPC_LINES = {
+  "忍者老師": ["查克拉的控制是忍者的基礎。", "任務能讓你成長，去接任務吧。", "記得分配屬性點。"],
+  "三代火影": ["木葉飛舞之處，火亦生生不息。", "保護村子是火影的責任。"],
+  "大蛇丸": ["呵呵……你的身體很有趣。", "想要力量嗎？咒印可以給你。"],
+  "宇智波鼬": ["原諒我，佐助。", "你沒有殺的價值。"],
+  "旗木卡卡西": ["不遵守規則的是廢物，不珍惜同伴的連廢物都不如。", "來搶鈴鐺吧。"],
+  "自來也": ["我是妙木山蛤蟆仙人！", "修行要勞逸結合。"],
+  "綱手": ["醫療忍者不能死在小隊前面。", "賭一把嗎？"],
+  "佩恩": ["感受痛苦吧。", "世界將在痛苦中成長。"],
+  "宇智波斑": ["你也想起舞嗎？", "這就是我的全盛時期。"],
+};
+async function npcTalk(p, e) {
+  const name = (e.nameTag || "").replace(/§./g, "") || "忍者";
+  const lines = NPC_LINES[name] || ["……", "有什麼事嗎？", "修行還順利嗎？"];
+  const line = lines[Math.floor(Math.random() * lines.length)];
+  const r = await new ActionFormData().title(name).body(`「${line}」`)
+    .button("接任務").button("商店").button("修行指導（+10 經驗）").button("切磋").button("離開").show(p);
+  if (r.canceled) return;
+  if (r.selection === 0) mission(p);
+  else if (r.selection === 1) panel(p);
+  else if (r.selection === 2) { set(p, "xp", get(p, "xp", 0) + 10); p.sendMessage(`§a${name}指導了你，忍者經驗 +10`); }
+  else if (r.selection === 3) { e.addTag("nrt_boss"); p.sendMessage(`§c與${name}切磋開始！`); }
+}
+world.afterEvents.playerInteractWithEntity.subscribe((e) => {
+  const t = e.target;
+  if (t.typeId === "nrt:ninja" || t.typeId === "minecraft:villager_v2") npcTalk(e.player, t);
+});
+
 world.afterEvents.itemUse.subscribe((e) => {
   const raw = (e.itemStack.nameTag || "").replace(/§./g, "");
   if (JUTSU[raw]) { castGeneric(e.source, raw); return; }
