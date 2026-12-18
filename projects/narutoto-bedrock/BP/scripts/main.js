@@ -103,7 +103,7 @@ function castClone(p) {
   if (!spend(p, 30)) return;
   for (let i = 0; i < 2; i++) {
     const c = p.dimension.spawnEntity("minecraft:iron_golem", { x: p.location.x + (i ? 2 : -2), y: p.location.y, z: p.location.z });
-    c.nameTag = "§d影分身§r"; c.addTag("nrt_clone");
+    c.nameTag = "§d影分身§r"; c.addTag("nrt_clone"); c.setDynamicProperty("nrt:owner", p.id);
     system.runTimeout(() => { try { c.kill(); } catch {} }, 600);
   }
   p.sendMessage("§d影分身之術！");
@@ -152,6 +152,25 @@ world.afterEvents.entityDie.subscribe((e) => {
   set(killer, "xp", xp); set(killer, "level", lv);
 });
 
+system.runInterval(() => {
+  for (const p of world.getAllPlayers()) {
+    for (const c of p.dimension.getEntities({ tags: ["nrt_clone"] })) {
+      if (c.getDynamicProperty("nrt:owner") !== p.id) continue;
+      let best = null, bd = 16;
+      for (const e of p.dimension.getEntities({ location: c.location, maxDistance: 16 })) {
+        if (e.id === p.id || e.hasTag("nrt_clone")) continue;
+        const d = Math.hypot(e.location.x - c.location.x, e.location.z - c.location.z);
+        if (d < bd) { bd = d; best = e; }
+      }
+      if (best) {
+        if (bd > 2) c.teleport({ x: best.location.x + 1, y: best.location.y, z: best.location.z });
+        else best.applyDamage(4, { damagingEntity: p, cause: "entityAttack" });
+      } else if (Math.hypot(p.location.x - c.location.x, p.location.z - c.location.z) > 6) {
+        c.teleport({ x: p.location.x + 2, y: p.location.y, z: p.location.z });
+      }
+    }
+  }
+}, 20);
 system.runInterval(() => {
   for (const p of world.getAllPlayers()) {
     const c = Math.min(maxChakra(p), get(p, "chakra", 100) + (get(p, "clan", "") === "漩渦" ? 4 : 2));
