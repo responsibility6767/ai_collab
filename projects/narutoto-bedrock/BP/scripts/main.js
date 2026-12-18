@@ -16,6 +16,10 @@ const ITEMS = {
   "§6土遁·土流壁§r": "wall",
   "§e任務卷軸§r": "mission",
   "§c叛忍召喚卷軸§r": "boss",
+  "§5氏族秘術§r": "clan_jutsu",
+  "§2風遁·大突破§r": "wind",
+  "§6土遁·裂地掌§r": "earth",
+  "§e忍者老師召喚§r": "sensei",
 };
 
 function get(p, k, d) { const v = p.getDynamicProperty("nrt:" + k); return v === undefined ? d : v; }
@@ -39,13 +43,18 @@ function giveKit(p) {
   give(p, "minecraft:dirt", "§6土遁·土流壁§r");
   give(p, "minecraft:map", "§e任務卷軸§r");
   give(p, "minecraft:totem_of_undying", "§c叛忍召喚卷軸§r");
+  give(p, "minecraft:nether_star", "§5氏族秘術§r");
+  give(p, "minecraft:feather", "§2風遁·大突破§r");
+  give(p, "minecraft:stone", "§6土遁·裂地掌§r");
+  give(p, "minecraft:bell", "§e忍者老師召喚§r");
 }
 
 world.afterEvents.playerSpawn.subscribe((e) => {
   const p = e.player;
+  if (get(p, "given", false) && !get(p, "given_v05", false)) { set(p, "given_v05", true); give(p, "minecraft:nether_star", "§5氏族秘術§r"); give(p, "minecraft:feather", "§2風遁·大突破§r"); give(p, "minecraft:stone", "§6土遁·裂地掌§r"); give(p, "minecraft:bell", "§e忍者老師召喚§r"); }
   if (get(p, "given", false) && !get(p, "given_v04", false)) { set(p, "given_v04", true); give(p, "minecraft:wind_charge", "§a風遁·螺旋丸§r"); give(p, "minecraft:dirt", "§6土遁·土流壁§r"); give(p, "minecraft:map", "§e任務卷軸§r"); give(p, "minecraft:totem_of_undying", "§c叛忍召喚卷軸§r"); }
   if (get(p, "given", false) && !get(p, "given_v03", false)) { set(p, "given_v03", true); give(p, "minecraft:ender_pearl", "§f瞬身之術§r"); give(p, "minecraft:spider_eye", "§4氏族瞳術§r"); }
-  if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "given_v04", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
+  if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "given_v04", true); set(p, "given_v05", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
 });
 
 function chooseClan(p) {
@@ -81,7 +90,7 @@ function panel(p) {
 }
 
 function spend(p, cost, nature) {
-  if (nature && get(p, "nature", "") === nature) cost = Math.ceil(cost * 0.7);
+  if (nature && (get(p, "nature", "") === nature || get(p, "nature2", "") === nature)) cost = Math.ceil(cost * 0.7);
   const c = get(p, "chakra", 100);
   if (c < cost) { p.sendMessage(`§c查克拉不足（需要 ${cost}，目前 ${Math.floor(c)}）`); return false; }
   set(p, "chakra", c - cost); return true;
@@ -175,6 +184,39 @@ function summonBoss(p) {
   p.sendMessage("§c叛忍出現了！擊敗他獲得大量經驗與金錢。");
 }
 
+function castClanJutsu(p) {
+  const clan = get(p, "clan", "");
+  if (clan === "宇智波") { if (!spend(p, 40)) return; const hit = p.getBlockFromViewDirection({ maxDistance: 16 }); if (hit) { const b = hit.block.location; for (const e of p.dimension.getEntities({ location: b, maxDistance: 4 })) if (e.id !== p.id) { e.setOnFire(10); e.applyDamage(12, { damagingEntity: p, cause: "fire" }); } } p.sendMessage("§5天照！黑炎燃燒目標。"); }
+  else if (clan === "日向") { if (!spend(p, 30)) return; for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 5 })) { if (e.id === p.id || e.hasTag("nrt_clone")) continue; const dx = e.location.x - p.location.x, dz = e.location.z - p.location.z; const m = Math.hypot(dx, dz) || 1; e.applyKnockback(dx / m, dz / m, 3, 0.7); e.applyDamage(8, { damagingEntity: p, cause: "magic" }); } p.sendMessage("§f八卦掌·回天！"); }
+  else if (clan === "漩渦") { if (!spend(p, 30)) return; for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 10 })) { if (e.id === p.id) continue; e.addEffect("slowness", 200, { amplifier: 3 }); e.addEffect("weakness", 200, { amplifier: 2 }); } p.sendMessage("§6金剛封鎖！敵人被封印束縛。"); }
+  else p.sendMessage("§7無氏族沒有秘術。");
+}
+function castWind(p) {
+  if (!spend(p, 18, "風")) return;
+  const d = p.getViewDirection();
+  for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 10 })) {
+    if (e.id === p.id || e.hasTag("nrt_clone")) continue;
+    e.applyKnockback(d.x, d.z, 3.5, 0.9); e.applyDamage(5 + get(p, "str", 0), { damagingEntity: p, cause: "magic" });
+  }
+  p.sendMessage("§2風遁·大突破！");
+}
+function castEarth(p) {
+  if (!spend(p, 22, "土")) return;
+  for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 6 })) {
+    if (e.id === p.id || e.hasTag("nrt_clone")) continue;
+    e.applyDamage(10 + get(p, "str", 0), { damagingEntity: p, cause: "magic" });
+    e.addEffect("slowness", 100, { amplifier: 2 });
+  }
+  p.runCommand("particle minecraft:explosion_particle ~ ~ ~");
+  p.sendMessage("§6土遁·裂地掌！");
+}
+function summonSensei(p) {
+  const t = p.dimension.spawnEntity("minecraft:villager_v2", { x: p.location.x + 2, y: p.location.y, z: p.location.z });
+  t.nameTag = "§e忍者老師§r"; t.addTag("nrt_sensei");
+  p.sendMessage("§e忍者老師出現了！用任務卷軸接任務，升級後回來找老師。");
+  if (get(p, "mission_need", 0) === 0) mission(p);
+}
+
 world.afterEvents.itemUse.subscribe((e) => {
   const kind = ITEMS[e.itemStack.nameTag]; if (!kind) return;
   const p = e.source;
@@ -190,6 +232,10 @@ world.afterEvents.itemUse.subscribe((e) => {
   else if (kind === "wall") castWall(p);
   else if (kind === "mission") mission(p);
   else if (kind === "boss") summonBoss(p);
+  else if (kind === "clan_jutsu") castClanJutsu(p);
+  else if (kind === "wind") castWind(p);
+  else if (kind === "earth") castEarth(p);
+  else if (kind === "sensei") summonSensei(p);
 });
 
 world.afterEvents.entityDie.subscribe((e) => {
@@ -202,7 +248,8 @@ world.afterEvents.entityDie.subscribe((e) => {
   const killer = e.damageSource.damagingEntity;
   if (!killer || killer.typeId !== "minecraft:player") return;
   let xp = get(killer, "xp", 0) + (e.deadEntity.hasTag("nrt_boss") ? 100 : 10), lv = get(killer, "level", 1);
-  while (xp >= lv * 100) { xp -= lv * 100; lv++; set(killer, "points", get(killer, "points", 0) + 2); set(killer, "attr", get(killer, "attr", 0) + 5); killer.sendMessage(`§6忍者等級提升！目前 ${lv} 等，忍術點 +2，屬性點 +5`); }
+  while (xp >= lv * 100) { xp -= lv * 100; lv++; set(killer, "points", get(killer, "points", 0) + 2); set(killer, "attr", get(killer, "attr", 0) + 5); killer.sendMessage(`§6忍者等級提升！目前 ${lv} 等，忍術點 +2，屬性點 +5`);
+    if (lv === 15 && !get(killer, "nature2", "")) { const others = NATURES.filter(n => n !== get(killer, "nature", "")); const n2 = others[Math.floor(Math.random() * others.length)]; set(killer, "nature2", n2); killer.sendMessage(`§a覺醒第二查克拉屬性：${n2}遁！`); } }
   set(killer, "xp", xp); set(killer, "level", lv);
   set(killer, "money", get(killer, "money", 0) + 10);
   const need = get(killer, "mission_need", 0);
