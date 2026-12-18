@@ -90,6 +90,9 @@ function giveKit(p) {
 
 world.afterEvents.playerSpawn.subscribe((e) => {
   const p = e.player;
+  if (get(p, "given", false) && !get(p, "given_v15", false)) { set(p, "given_v15", true);
+    for (const n of Object.keys(JUTSU)) give(p, "minecraft:paper", n);
+    p.sendMessage("§a全集元素加入：塵遁/嵐遁/灼遁/晶遁/伊邪那岐/無限月讀/轉生眼/楔/淨眼等。"); }
   if (get(p, "given", false) && !get(p, "given_v13", false)) { set(p, "given_v13", true);
     give(p, "minecraft:book", "§6劇情卷軸§r"); give(p, "minecraft:oak_leaves", "§a修行之葉§r");
     give(p, "minecraft:blaze_rod", "§c尾獸外衣§r"); give(p, "minecraft:purple_dye", "§5咒印§r");
@@ -116,7 +119,7 @@ world.afterEvents.playerSpawn.subscribe((e) => {
   if (get(p, "given", false) && !get(p, "given_v05", false)) { set(p, "given_v05", true); give(p, "minecraft:nether_star", "§5氏族秘術§r"); give(p, "minecraft:feather", "§2風遁·大突破§r"); give(p, "minecraft:stone", "§6土遁·裂地掌§r"); give(p, "minecraft:bell", "§e忍者老師召喚§r"); }
   if (get(p, "given", false) && !get(p, "given_v04", false)) { set(p, "given_v04", true); give(p, "minecraft:wind_charge", "§a風遁·螺旋丸§r"); give(p, "minecraft:dirt", "§6土遁·土流壁§r"); give(p, "minecraft:map", "§e任務卷軸§r"); give(p, "minecraft:totem_of_undying", "§c叛忍召喚卷軸§r"); }
   if (get(p, "given", false) && !get(p, "given_v03", false)) { set(p, "given_v03", true); give(p, "minecraft:ender_pearl", "§f瞬身之術§r"); give(p, "minecraft:spider_eye", "§4氏族瞳術§r"); }
-  if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "given_v04", true); set(p, "given_v05", true); set(p, "given_v06", true); set(p, "given_v07", true); set(p, "given_v08", true); set(p, "given_v09", true); set(p, "given_v10", true); set(p, "given_v11", true); set(p, "given_v12", true); set(p, "given_v13", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
+  if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "given_v04", true); set(p, "given_v05", true); set(p, "given_v06", true); set(p, "given_v07", true); set(p, "given_v08", true); set(p, "given_v09", true); set(p, "given_v10", true); set(p, "given_v11", true); set(p, "given_v12", true); set(p, "given_v13", true); set(p, "given_v15", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
 });
 
 function chooseClan(p) {
@@ -409,6 +412,18 @@ const FAMOUS = {
   "自來也": [2,1], "綱手": [2,2], "佩恩": [3,2], "迪達拉": [1,0], "赤砂之蠍": [1,1],
   "飛段": [1,1], "角都": [2,1], "干柿鬼鮫": [2,1], "波風水門": [2,0], "千手柱間": [3,2],
 };
+
+
+Object.assign(JUTSU, {
+  "塵遁·原界剝離之術": ["血", 45, 26, 14], "嵐遁·勵挫鎖苛素": ["血", 35, 18, 12],
+  "灼遁·過蒸殺": ["血", 35, 18, 10], "晶遁·結晶五角牢": ["血", 30, 14, 10],
+  "鋼遁·鋼拳": ["血", 25, 15, 4], "迅遁·迅拳": ["血", 25, 14, 6],
+  "伊邪那岐": ["瞳", 50, 0, 4], "伊邪那美": ["瞳", 50, 16, 10],
+  "無限月讀": ["瞳", 80, 30, 20], "轉生眼·金輪轉生爆": ["瞳", 70, 34, 16],
+  "大筒木·楔解放": ["血", 60, 28, 12], "科學忍具·查克拉炮": ["科", 30, 20, 16],
+  "忍者聯軍·聯合忍術": ["聯", 55, 26, 16], "六道·陰陽遁": ["瞳", 65, 30, 14],
+  "博人·淨眼": ["瞳", 40, 18, 12], "川木·楔": ["血", 55, 26, 12],
+});
 
 function castGeneric(p, name) {
   const [nature, cost, dmg, range] = JUTSU[name];
