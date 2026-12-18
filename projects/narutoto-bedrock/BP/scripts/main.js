@@ -73,17 +73,23 @@ function giveKit(p) {
   give(p, "minecraft:golden_carrot", "§e飛雷神之術§r");
   give(p, "minecraft:glow_berries", "§a仙人模式§r");
   give(p, "minecraft:ghast_tear", "§d醫療忍術§r");
+  for (const n of Object.keys(JUTSU)) give(p, "minecraft:paper", n);
+  give(p, "minecraft:flint", "手裏劍"); give(p, "minecraft:tnt", "起爆符"); give(p, "minecraft:diamond_sword", "草薙劍");
 }
 
 world.afterEvents.playerSpawn.subscribe((e) => {
   const p = e.player;
+  if (get(p, "given", false) && !get(p, "given_v09", false)) { set(p, "given_v09", true);
+    for (const n of Object.keys(JUTSU)) give(p, "minecraft:paper", n);
+    give(p, "minecraft:flint", "手裏劍"); give(p, "minecraft:tnt", "起爆符"); give(p, "minecraft:diamond_sword", "草薙劍");
+    p.sendMessage("§a獲得忍術卷軸包（20 種忍術）與忍具：手裏劍、起爆符、草薙劍。"); }
   if (get(p, "given", false) && !get(p, "given_v08", false)) { set(p, "given_v08", true); give(p, "minecraft:rabbit_foot", "§a忍者跳§r"); give(p, "minecraft:lily_pad", "§9水上行走§r"); give(p, "minecraft:oak_log", "§e替身術§r"); give(p, "minecraft:redstone", "§c八門遁甲§r"); give(p, "minecraft:golden_carrot", "§e飛雷神之術§r"); give(p, "minecraft:glow_berries", "§a仙人模式§r"); give(p, "minecraft:ghast_tear", "§d醫療忍術§r"); }
   if (get(p, "given", false) && !get(p, "given_v07", false)) { set(p, "given_v07", true); give(p, "minecraft:egg", "§c尾獸召喚卷軸§r"); give(p, "minecraft:banner_pattern", "§5曉組織召喚卷軸§r"); }
   if (get(p, "given", false) && !get(p, "given_v06", false)) { set(p, "given_v06", true); give(p, "minecraft:structure_block", "§a忍者村建造卷軸§r"); give(p, "minecraft:dragon_egg", "§c九尾召喚卷軸§r"); }
   if (get(p, "given", false) && !get(p, "given_v05", false)) { set(p, "given_v05", true); give(p, "minecraft:nether_star", "§5氏族秘術§r"); give(p, "minecraft:feather", "§2風遁·大突破§r"); give(p, "minecraft:stone", "§6土遁·裂地掌§r"); give(p, "minecraft:bell", "§e忍者老師召喚§r"); }
   if (get(p, "given", false) && !get(p, "given_v04", false)) { set(p, "given_v04", true); give(p, "minecraft:wind_charge", "§a風遁·螺旋丸§r"); give(p, "minecraft:dirt", "§6土遁·土流壁§r"); give(p, "minecraft:map", "§e任務卷軸§r"); give(p, "minecraft:totem_of_undying", "§c叛忍召喚卷軸§r"); }
   if (get(p, "given", false) && !get(p, "given_v03", false)) { set(p, "given_v03", true); give(p, "minecraft:ender_pearl", "§f瞬身之術§r"); give(p, "minecraft:spider_eye", "§4氏族瞳術§r"); }
-  if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "given_v04", true); set(p, "given_v05", true); set(p, "given_v06", true); set(p, "given_v07", true); set(p, "given_v08", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
+  if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "given_v04", true); set(p, "given_v05", true); set(p, "given_v06", true); set(p, "given_v07", true); set(p, "given_v08", true); set(p, "given_v09", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
 });
 
 function chooseClan(p) {
@@ -115,7 +121,7 @@ function panel(p) {
       if (r.selection === 2) { const pts2 = get(p, "points", 0); if (pts2 < 3) { p.sendMessage("§c忍術點不足（需要 3 點）"); return; } set(p, "points", pts2 - 3); set(p, "clan", ""); set(p, "nature", ""); chooseClan(p); return; }
       if (r.selection === 3) { const m = get(p, "money", 0); if (m < 100) { p.sendMessage("§c金錢不足（需要 100$）"); return; } set(p, "money", m - 100); give(p, "minecraft:potion", "§b查克拉藥水§r"); p.sendMessage("§a買到查克拉藥水，長按使用回復全部查克拉。"); return; }
       if (r.selection === 4) { const m = get(p, "money", 0); if (m < 500) { p.sendMessage("§c金錢不足（需要 500$）"); return; } set(p, "money", m - 500); set(p, "points", get(p, "points", 0) + 1); p.sendMessage("§a忍術點 +1"); return; }
-      if (r.selection === 5) { const m = get(p, "money", 0); if (m < 800) { p.sendMessage("§c金錢不足（需要 800$）"); return; } set(p, "money", m - 800); give(p, "minecraft:syringe", "§2DNA注射器§r"); p.sendMessage("§a買到DNA注射器，長按使用獲得新屬性。"); return; }
+      if (r.selection === 5) { const m = get(p, "money", 0); if (m < 800) { p.sendMessage("§c金錢不足（需要 800$）"); return; } set(p, "money", m - 800); give(p, "minecraft:stick", "§2DNA注射器§r"); p.sendMessage("§a買到DNA注射器，長按使用獲得新屬性。"); return; }
       if (r.selection !== 0) return;
       if (get(p, "learned_clone", false)) return;
       const pts = get(p, "points", 0);
@@ -309,7 +315,47 @@ function castSpecial(p, kind) {
   else if (kind === "dna") { const others = NATURES.filter(n => n !== get(p, "nature", "") && n !== get(p, "nature2", "")); if (!others.length) { p.sendMessage("§7已擁有全部屬性。"); return; } const n = others[Math.floor(Math.random() * others.length)]; if (!get(p, "nature2", "")) set(p, "nature2", n); p.sendMessage(`§2DNA移植成功！獲得${n}遁屬性。`); }
 }
 
+const JUTSU = {
+  "火遁·鳳仙火之術": ["火", 18, 7, 8], "火遁·龍火之術": ["火", 24, 10, 10], "火遁·火龍炎彈": ["火", 35, 15, 12],
+  "水遁·水牢之術": ["水", 20, 4, 6], "水遁·大瀑布之術": ["水", 32, 13, 12], "水遁·水鮫彈之術": ["水", 26, 11, 10],
+  "雷遁·地走": ["雷", 18, 7, 8], "雷遁·雷切": ["雷", 32, 16, 4], "雷遁·麒麟": ["雷", 45, 22, 16],
+  "風遁·風切之術": ["風", 16, 6, 8], "風遁·螺旋手裏劍": ["風", 45, 24, 10], "風遁·真空波": ["風", 22, 9, 10],
+  "土遁·土龍彈": ["土", 24, 10, 10], "土遁·黃泉沼": ["土", 20, 4, 8], "土遁·山土之術": ["土", 38, 17, 12],
+  "幻術·魔幻枷杭之術": ["幻", 25, 3, 8], "封印術·四象封印": ["封", 30, 5, 8], "通靈術·蛤蟆": ["通", 35, 0, 0],
+  "通靈術·萬蛇": ["通", 35, 0, 0], "通靈術·蛞蝓": ["通", 35, 0, 0],
+};
+function castGeneric(p, name) {
+  const [nature, cost, dmg, range] = JUTSU[name];
+  if (!spend(p, cost, nature)) return;
+  if (name.startsWith("通靈術")) {
+    const type = name.includes("蛤蟆") ? "minecraft:frog" : name.includes("萬蛇") ? "minecraft:ravager" : "minecraft:slime";
+    const c = p.dimension.spawnEntity(type, { x: p.location.x + 3, y: p.location.y, z: p.location.z });
+    c.nameTag = `§a${name.split("·")[1]}§r`; c.addTag("nrt_clone"); c.setDynamicProperty("nrt:owner", p.id);
+    system.runTimeout(() => { try { c.kill(); } catch {} }, 1200);
+  } else {
+    for (const e of p.dimension.getEntities({ location: p.location, maxDistance: range })) {
+      if (e.id === p.id || e.hasTag("nrt_clone")) continue;
+      e.applyDamage(dmg + get(p, "str", 0), { damagingEntity: p, cause: "magic" });
+      if (nature === "火") e.setOnFire(5);
+      if (nature === "雷") e.addEffect("slowness", 60, { amplifier: 2 });
+      if (nature === "幻") e.addEffect("blindness", 200, { amplifier: 0 });
+      if (nature === "封") { e.addEffect("slowness", 300, { amplifier: 4 }); e.addEffect("weakness", 300, { amplifier: 3 }); }
+    }
+  }
+  p.sendMessage(`§b${name}！`);
+}
+const WEAPONS = { "手裏劍": "shuriken", "起爆符": "explosive", "草薙劍": "sword" };
+function useWeapon(p, name) {
+  const d = p.getViewDirection();
+  if (name === "手裏劍") { const a = p.dimension.spawnEntity("minecraft:arrow", { x: p.location.x, y: p.location.y + 1.5, z: p.location.z }); a.applyImpulse({ x: d.x * 2, y: d.y * 2, z: d.z * 2 }); }
+  else if (name === "起爆符") { const hit = p.getBlockFromViewDirection({ maxDistance: 16 }); if (hit) { const b = hit.block.location; p.dimension.createExplosion(b, 3, { causesFire: true, breaksBlocks: false, source: p }); } }
+  else if (name === "草薙劍") { for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 4 })) if (e.id !== p.id) e.applyDamage(12 + get(p, "str", 0), { damagingEntity: p, cause: "entityAttack" }); p.sendMessage("§f草薙劍斬擊！"); }
+}
+
 world.afterEvents.itemUse.subscribe((e) => {
+  const raw = (e.itemStack.nameTag || "").replace(/§./g, "");
+  if (JUTSU[raw]) { castGeneric(e.source, raw); return; }
+  if (WEAPONS[raw]) { useWeapon(e.source, raw); return; }
   const kind = ITEMS[e.itemStack.nameTag]; if (!kind) return;
   const p = e.source;
   if (kind === "book") chooseClan(p);
@@ -351,7 +397,7 @@ world.afterEvents.entityDie.subscribe((e) => {
     if (lv === 15 && !get(killer, "nature2", "")) { const others = NATURES.filter(n => n !== get(killer, "nature", "")); const n2 = others[Math.floor(Math.random() * others.length)]; set(killer, "nature2", n2); killer.sendMessage(`§a覺醒第二查克拉屬性：${n2}遁！`); } }
   set(killer, "xp", xp); set(killer, "level", lv);
   set(killer, "money", get(killer, "money", 0) + (e.deadEntity.hasTag("nrt_kyubi") ? 1000 : e.deadEntity.hasTag("nrt_biju") ? 600 : 10));
-  if (e.deadEntity.hasTag("nrt_kyubi")) { set(killer, "points", get(killer, "points", 0) + 5); killer.sendMessage("§6擊敗九尾並封印成功，成為九尾人柱力！忍術點 +5"); set(killer, "jinchuriki", true); give(killer, "minecraft:blaze_rod", "§c九尾查克拉模式§r"); give(killer, "minecraft:syringe", "§2DNA注射器§r"); }
+  if (e.deadEntity.hasTag("nrt_kyubi")) { set(killer, "points", get(killer, "points", 0) + 5); killer.sendMessage("§6擊敗九尾並封印成功，成為九尾人柱力！忍術點 +5"); set(killer, "jinchuriki", true); give(killer, "minecraft:blaze_rod", "§c九尾查克拉模式§r"); give(killer, "minecraft:stick", "§2DNA注射器§r"); }
   const need = get(killer, "mission_need", 0);
   if (need > 0) { const done = get(killer, "mission_done", 0) + 1; set(killer, "mission_done", done);
     if (done >= need) { set(killer, "mission_need", 0); set(killer, "mission_done", 0); set(killer, "money", get(killer, "money", 0) + 200); set(killer, "xp", get(killer, "xp", 0) + 50); killer.sendMessage("§a任務完成！獎勵 200$ 與 50 忍者經驗。"); }
