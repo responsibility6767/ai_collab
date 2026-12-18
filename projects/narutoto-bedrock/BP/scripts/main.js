@@ -92,7 +92,7 @@ world.afterEvents.playerSpawn.subscribe((e) => {
   const p = e.player;
   if (get(p, "given", false) && !get(p, "given_v15", false)) { set(p, "given_v15", true);
     for (const n of Object.keys(JUTSU)) give(p, "minecraft:paper", n);
-    p.sendMessage("§a全集元素加入：塵遁/嵐遁/灼遁/晶遁/伊邪那岐/無限月讀/轉生眼/楔/淨眼等。"); }
+    p.sendMessage("§a全集元素加入：塵遁/嵐遁/灼遁/晶遁/伊邪那岐/無限月讀/轉生眼等。"); }
   if (get(p, "given", false) && !get(p, "given_v13", false)) { set(p, "given_v13", true);
     give(p, "minecraft:book", "§6劇情卷軸§r"); give(p, "minecraft:oak_leaves", "§a修行之葉§r");
     give(p, "minecraft:blaze_rod", "§c尾獸外衣§r"); give(p, "minecraft:purple_dye", "§5咒印§r");
@@ -429,7 +429,7 @@ function castGeneric(p, name) {
   if (get(p, "int", 0) < needInt) { p.sendMessage(`§c智力不足：此忍術需要智力 ${needInt}（目前 ${get(p, "int", 0)}），在面板分配屬性點。`); return; }
   if (!spend(p, cost, nature)) return;
   if (name.startsWith("通靈術")) {
-    const type = name.includes("蛤蟆") ? "minecraft:frog" : name.includes("萬蛇") ? "minecraft:ravager" : "minecraft:slime";
+    const type = name.includes("蛤蟆") ? "nrt:gamabunta" : name.includes("萬蛇") ? "nrt:manda" : name.includes("蛞蝓") ? "nrt:katsuyu" : "minecraft:wolf";
     const c = p.dimension.spawnEntity(type, { x: p.location.x + 3, y: p.location.y, z: p.location.z });
     c.nameTag = `§a${name.split("·")[1]}§r`; c.addTag("nrt_clone"); c.setDynamicProperty("nrt:owner", p.id);
     system.runTimeout(() => { try { c.kill(); } catch {} }, 1200);
@@ -443,7 +443,8 @@ function castGeneric(p, name) {
       if (nature === "封") { e.addEffect("slowness", 300, { amplifier: 4 }); e.addEffect("weakness", 300, { amplifier: 3 }); }
     }
   }
-  burst(p, PARTICLES[nature] || "minecraft:basic_smoke_particle", 32, 2); beam(p, PARTICLES[nature] || "minecraft:basic_smoke_particle", range || 6); set(p, "prof_" + name, get(p, "prof_" + name, 0) + 1);
+  burst(p, PARTICLES[nature] || "minecraft:basic_smoke_particle", 32, 2); beam(p, PARTICLES[nature] || "minecraft:basic_smoke_particle", range || 6);
+  spiral(p, PARTICLES[nature] || "minecraft:basic_smoke_particle"); set(p, "prof_" + name, get(p, "prof_" + name, 0) + 1);
   p.sendMessage(`§b${name}！熟練度 ${get(p, "prof_" + name, 0)}`);
 }
 const WEAPONS = { "手裏劍": "shuriken", "起爆符": "explosive", "草薙劍": "sword" };
