@@ -36,7 +36,7 @@ function giveKit(p) {
 world.afterEvents.playerSpawn.subscribe((e) => {
   const p = e.player;
   if (get(p, "given", false) && !get(p, "given_v03", false)) { set(p, "given_v03", true); give(p, "minecraft:ender_pearl", "§f瞬身之術§r"); give(p, "minecraft:spider_eye", "§4氏族瞳術§r"); }
-  if (!get(p, "given", false)) { set(p, "given", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
+  if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
 });
 
 function chooseClan(p) {
@@ -83,7 +83,7 @@ function castChidori(p) {
   if (!spend(p, 25, "雷")) return;
   p.addEffect("speed", 100, { amplifier: 2, showParticles: true });
   const hit = p.getBlockFromViewDirection({ maxDistance: 12 });
-  if (hit) p.dimension.spawnEntity("minecraft:lightning_bolt", hit.block.location);
+  if (hit) { const b = hit.block.location; const dist = Math.hypot(b.x - p.location.x, b.z - p.location.z); if (dist > 3) p.dimension.spawnEntity("minecraft:lightning_bolt", b); }
   p.sendMessage("§b雷遁·千鳥！");
 }
 function castWater(p) {
@@ -102,7 +102,7 @@ function castClone(p) {
   if (!get(p, "learned_clone", false)) { p.sendMessage("§e尚未學會影分身之術：在忍者面板用 2 點忍術點學習。"); return; }
   if (!spend(p, 30)) return;
   for (let i = 0; i < 2; i++) {
-    const c = p.dimension.spawnEntity("minecraft:zombie", { x: p.location.x + (i ? 2 : -2), y: p.location.y, z: p.location.z });
+    const c = p.dimension.spawnEntity("minecraft:iron_golem", { x: p.location.x + (i ? 2 : -2), y: p.location.y, z: p.location.z });
     c.nameTag = "§d影分身§r"; c.addTag("nrt_clone");
     system.runTimeout(() => { try { c.kill(); } catch {} }, 600);
   }
@@ -111,7 +111,10 @@ function castClone(p) {
 function castTeleport(p) {
   if (!spend(p, 15)) return;
   const d = p.getViewDirection();
-  p.teleport({ x: p.location.x + d.x * 8, y: p.location.y + 1, z: p.location.z + d.z * 8 });
+  const tx = Math.floor(p.location.x + d.x * 8), tz = Math.floor(p.location.z + d.z * 8);
+  let ty = Math.floor(p.location.y) + 2;
+  try { const top = p.dimension.getTopmostBlock({ x: tx, z: tz }); if (top) ty = top.location.y + 1; } catch {}
+  p.teleport({ x: tx + 0.5, y: ty, z: tz + 0.5 });
   p.sendMessage("§f瞬身之術！");
 }
 function castDojutsu(p) {
@@ -136,6 +139,12 @@ world.afterEvents.itemUse.subscribe((e) => {
 });
 
 world.afterEvents.entityDie.subscribe((e) => {
+  if (e.deadEntity.typeId === "minecraft:player") {
+    const p = e.deadEntity; let xp = get(p, "xp", 0) - 50, lv = get(p, "level", 1);
+    if (xp < 0) { if (lv > 1) { lv--; xp += lv * 100; } else xp = 0; }
+    set(p, "xp", xp); set(p, "level", lv);
+    return;
+  }
   const killer = e.damageSource.damagingEntity;
   if (!killer || killer.typeId !== "minecraft:player") return;
   let xp = get(killer, "xp", 0) + 10, lv = get(killer, "level", 1);
