@@ -131,7 +131,7 @@ function chooseClan(p) {
   set(p, "clan", clan); set(p, "nature", nature);
   const kekkei = Math.random() < 0.25 ? ["冰遁","熔遁","沸遁","木遁","磁遁"][Math.floor(Math.random()*5)] : "無";
   set(p, "kekkei", kekkei); if (kekkei !== "無") p.sendMessage(`§d覺醒血繼限界：${kekkei}！`);
-  sfx(p, "random.levelup"); p.sendMessage(`§a命運決定！你出生於${village}，成為${clan}一族的忍者，查克拉屬性：${nature}遁！長按忍術物品施放，長按忍者面板查看狀態。`);
+  sfx(p, "nrt.levelup"); p.sendMessage(`§a命運決定！你出生於${village}，成為${clan}一族的忍者，查克拉屬性：${nature}遁！長按忍術物品施放，長按忍者面板查看狀態。`);
 }
 
 function panel(p) {
@@ -187,14 +187,14 @@ function castFire(p) {
   const d = p.getViewDirection(), loc = p.location;
   const fb = p.dimension.spawnEntity("minecraft:small_fireball", { x: loc.x + d.x, y: loc.y + 1.5, z: loc.z + d.z });
   fb.applyImpulse({ x: d.x * 1.2, y: d.y * 1.2, z: d.z * 1.2 });
-  sfx(p, "fire.fire"); beam(p, PARTICLES["火"], 12); burst(p, PARTICLES["火"]); p.sendMessage("§c火遁·豪火球之術！");
+  sfx(p, "nrt.fire"); beam(p, PARTICLES["火"], 12); burst(p, PARTICLES["火"]); p.sendMessage("§c火遁·豪火球之術！");
 }
 function castChidori(p) {
   if (!spend(p, 25, "雷")) return;
   p.addEffect("speed", 100, { amplifier: 2, showParticles: true });
   const hit = p.getBlockFromViewDirection({ maxDistance: 12 });
   if (hit) { const b = hit.block.location; const dist = Math.hypot(b.x - p.location.x, b.z - p.location.z); if (dist > 3) p.dimension.spawnEntity("minecraft:lightning_bolt", b); }
-  sfx(p, "ambient.weather.thunder"); spiral(p, PARTICLES["雷"]); beam(p, PARTICLES["雷"], 8); p.sendMessage("§b雷遁·千鳥！");
+  sfx(p, "nrt.thunder"); spiral(p, PARTICLES["雷"]); beam(p, PARTICLES["雷"], 8); p.sendMessage("§b雷遁·千鳥！");
 }
 function castWater(p) {
   if (!spend(p, 20, "水")) return;
@@ -205,7 +205,7 @@ function castWater(p) {
     e.applyDamage(6 + get(p, "str", 0), { damagingEntity: p, cause: "magic" });
   }
   p.runCommand("particle minecraft:water_splash_particle ~ ~1 ~");
-  sfx(p, "liquid.splash"); beam(p, PARTICLES["水"], 10); burst(p, PARTICLES["水"], 32, 2); p.sendMessage("§9水遁·水龍彈之術！");
+  sfx(p, "nrt.water"); beam(p, PARTICLES["水"], 10); burst(p, PARTICLES["水"], 32, 2); p.sendMessage("§9水遁·水龍彈之術！");
 }
 
 function castClone(p) {
@@ -216,7 +216,7 @@ function castClone(p) {
     c.nameTag = "§d影分身§r"; c.addTag("nrt_clone"); c.setDynamicProperty("nrt:owner", p.id);
     system.runTimeout(() => { try { c.kill(); } catch {} }, 600);
   }
-  sfx(p, "random.pop"); burst(p, "minecraft:basic_smoke_particle", 40, 2); p.sendMessage("§d影分身之術！");
+  sfx(p, "nrt.pop"); burst(p, "minecraft:basic_smoke_particle", 40, 2); p.sendMessage("§d影分身之術！");
 }
 function castTeleport(p) {
   if (!spend(p, 15)) return;
@@ -244,7 +244,7 @@ function castRasengan(p) {
     e.applyKnockback(d.x, d.z, 3, 0.8);
   }
   p.runCommand("particle minecraft:basic_smoke_particle ~ ~1 ~");
-  sfx(p, "random.orb"); spiral(p, "minecraft:enchanting_table_particle"); burst(p, "minecraft:basic_smoke_particle", 30, 1.8); p.sendMessage("§a風遁·螺旋丸！");
+  sfx(p, "nrt.rasengan"); spiral(p, "minecraft:enchanting_table_particle"); burst(p, "minecraft:basic_smoke_particle", 30, 1.8); p.sendMessage("§a風遁·螺旋丸！");
 }
 function castWall(p) {
   if (!spend(p, 15, "土")) return;
@@ -328,7 +328,7 @@ function summonKyubi(p) {
   const b = p.dimension.spawnEntity("nrt:kyubi", { x: p.location.x + 8, y: p.location.y, z: p.location.z });
   b.nameTag = "§c九尾§r"; b.addTag("nrt_kyubi");
   b.addEffect("strength", 999999, { amplifier: 2 }); b.addEffect("resistance", 999999, { amplifier: 1 });
-  sfx(p, "mob.enderdragon.growl"); p.sendMessage("§c九尾出現了！擊敗它獲得 500 經驗、1000$ 與忍術點。");
+  sfx(p, "nrt.roar"); p.sendMessage("§c九尾出現了！擊敗它獲得 500 經驗、1000$ 與忍術點。");
 }
 
 const BIJU = [["nrt:shukaku","一尾守鶴"],["nrt:matatabi","二尾又旅"],["nrt:isobu","三尾磯撫"],["nrt:son","四尾孫悟空"],["nrt:kokuo","五尾穆王"],["nrt:saiken","六尾犀犬"],["nrt:chomei","七尾重明"],["nrt:gyuki","八尾牛鬼"]];
@@ -337,7 +337,7 @@ function summonBiju(p) {
   const b = p.dimension.spawnEntity(eid, { x: p.location.x + 8, y: p.location.y, z: p.location.z });
   b.nameTag = `§c${name}§r`; b.addTag("nrt_biju");
   b.addEffect("strength", 999999, { amplifier: 1 });
-  sfx(p, "mob.enderdragon.growl"); p.sendMessage(`§c${name}出現了！擊敗得 300 經驗與 600$。`);
+  sfx(p, "nrt.roar"); p.sendMessage(`§c${name}出現了！擊敗得 300 經驗與 600$。`);
 }
 function summonAkatsuki(p) {
   for (let i = 0; i < 3; i++) {
@@ -345,7 +345,7 @@ function summonAkatsuki(p) {
     b.nameTag = "§5曉組織成員§r"; b.addTag("nrt_akatsuki");
     b.addEffect("speed", 999999, { amplifier: 1 }); b.addEffect("strength", 999999, { amplifier: 1 });
   }
-  sfx(p, "mob.wither.spawn"); p.sendMessage("§5曉組織來襲！擊敗每名成員得 80 經驗。");
+  sfx(p, "nrt.roar"); p.sendMessage("§5曉組織來襲！擊敗每名成員得 80 經驗。");
 }
 
 function castSpecial(p, kind) {
@@ -443,7 +443,7 @@ function castGeneric(p, name) {
       if (nature === "封") { e.addEffect("slowness", 300, { amplifier: 4 }); e.addEffect("weakness", 300, { amplifier: 3 }); }
     }
   }
-  sfx(p, SOUNDS[nature] || "random.pop"); burst(p, PARTICLES[nature] || "minecraft:basic_smoke_particle", 32, 2); beam(p, PARTICLES[nature] || "minecraft:basic_smoke_particle", range || 6);
+  sfx(p, SOUNDS[nature] || "nrt.pop"); burst(p, PARTICLES[nature] || "minecraft:basic_smoke_particle", 32, 2); beam(p, PARTICLES[nature] || "minecraft:basic_smoke_particle", range || 6);
   spiral(p, PARTICLES[nature] || "minecraft:basic_smoke_particle"); set(p, "prof_" + name, get(p, "prof_" + name, 0) + 1);
   p.sendMessage(`§b${name}！熟練度 ${get(p, "prof_" + name, 0)}`);
 }
@@ -455,7 +455,7 @@ function useWeapon(p, name) {
   else if (name === "草薙劍") { for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 4 })) if (e.id !== p.id) e.applyDamage(12 + get(p, "str", 0), { damagingEntity: p, cause: "entityAttack" }); p.sendMessage("§f草薙劍斬擊！"); }
 }
 
-const SOUNDS = { "火": "fire.fire", "水": "liquid.splash", "雷": "ambient.weather.thunder", "風": "mob.enderdragon.flap", "土": "dig.stone", "幻": "mob.endermen.portal", "封": "block.enchanting_table.use", "瞳": "mob.endermen.portal", "血": "mob.zombie.infect", "醫": "random.levelup", "體": "mob.player.hurt", "通": "mob.endermen.portal", "爆": "random.explode", "陰": "mob.endermen.portal", "聯": "random.levelup" };
+const SOUNDS = { "火": "nrt.fire", "水": "nrt.water", "雷": "nrt.thunder", "風": "nrt.wind", "土": "nrt.earth", "幻": "nrt.portal", "封": "nrt.heal", "瞳": "nrt.portal", "血": "nrt.roar", "醫": "nrt.levelup", "體": "nrt.earth", "通": "nrt.portal", "爆": "nrt.earth", "陰": "nrt.portal", "聯": "nrt.levelup" };
 function sfx(p, sound, pitch = 1) { try { p.playSound(sound, { volume: 1, pitch }); } catch {} }
 const PARTICLES = { "火": "minecraft:basic_flame_particle", "水": "minecraft:water_splash_particle", "雷": "minecraft:electric_spark_particle", "風": "minecraft:basic_smoke_particle", "土": "minecraft:explosion_particle", "幻": "minecraft:mob_portal", "封": "minecraft:enchanting_table_particle" };
 function burst(p, particle, count = 24, radius = 1.2, height = 2) {
@@ -491,7 +491,7 @@ const NPC_LINES = {
 async function npcTalk(p, e) {
   const name = (e.nameTag || "").replace(/§./g, "") || "忍者";
   const lines = NPC_LINES[name] || ["……", "有什麼事嗎？", "修行還順利嗎？"];
-  const line = lines[Math.floor(Math.random() * lines.length)]; sfx(p, "random.pop", 1.2);
+  const line = lines[Math.floor(Math.random() * lines.length)]; sfx(p, "nrt.pop", 1.2);
   const r = await new ActionFormData().title(name).body(`「${line}」`)
     .button("接任務").button("商店").button("修行指導（+10 經驗）").button("切磋").button("離開").show(p);
   if (r.canceled) return;

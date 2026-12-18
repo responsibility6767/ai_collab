@@ -1,0 +1,65 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "nrt.fire": {
+      "sounds": [
+        "sounds/nrt/fire"
+      ]
+    },
+    "nrt.water": {
+      "sounds": [
+        "sounds/nrt/water"
+      ]
+    },
+    "nrt.thunder": {
+      "sounds": [
+        "sounds/nrt/thunder"
+      ]
+    },
+    "nrt.wind": {
+      "sounds": [
+        "sounds/nrt/wind"
+      ]
+    },
+    "nrt.earth": {
+      "sounds": [
+        "sounds/nrt/earth"
+      ]
+    },
+    "nrt.rasengan": {
+      "sounds": [
+        "sounds/nrt/rasengan"
+      ]
+    },
+    "nrt.poof": {
+      "sounds": [
+        "sounds/nrt/poof"
+      ]
+    },
+    "nrt.levelup": {
+      "sounds": [
+        "sounds/nrt/levelup"
+      ]
+    },
+    "nrt.roar": {
+      "sounds": [
+        "sounds/nrt/roar"
+      ]
+    },
+    "nrt.portal": {
+      "sounds": [
+        "sounds/nrt/portal"
+      ]
+    },
+    "nrt.heal": {
+      "sounds": [
+        "sounds/nrt/heal"
+      ]
+    },
+    "nrt.pop": {
+      "sounds": [
+        "sounds/nrt/pop"
+      ]
+    }
+  }
+}
