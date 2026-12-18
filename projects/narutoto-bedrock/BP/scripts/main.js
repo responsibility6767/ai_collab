@@ -144,14 +144,14 @@ function castFire(p) {
   const d = p.getViewDirection(), loc = p.location;
   const fb = p.dimension.spawnEntity("minecraft:small_fireball", { x: loc.x + d.x, y: loc.y + 1.5, z: loc.z + d.z });
   fb.applyImpulse({ x: d.x * 1.2, y: d.y * 1.2, z: d.z * 1.2 });
-  p.sendMessage("§c火遁·豪火球之術！");
+  beam(p, PARTICLES["火"], 12); burst(p, PARTICLES["火"]); p.sendMessage("§c火遁·豪火球之術！");
 }
 function castChidori(p) {
   if (!spend(p, 25, "雷")) return;
   p.addEffect("speed", 100, { amplifier: 2, showParticles: true });
   const hit = p.getBlockFromViewDirection({ maxDistance: 12 });
   if (hit) { const b = hit.block.location; const dist = Math.hypot(b.x - p.location.x, b.z - p.location.z); if (dist > 3) p.dimension.spawnEntity("minecraft:lightning_bolt", b); }
-  p.sendMessage("§b雷遁·千鳥！");
+  spiral(p, PARTICLES["雷"]); beam(p, PARTICLES["雷"], 8); p.sendMessage("§b雷遁·千鳥！");
 }
 function castWater(p) {
   if (!spend(p, 20, "水")) return;
@@ -162,7 +162,7 @@ function castWater(p) {
     e.applyDamage(6 + get(p, "str", 0), { damagingEntity: p, cause: "magic" });
   }
   p.runCommand("particle minecraft:water_splash_particle ~ ~1 ~");
-  p.sendMessage("§9水遁·水龍彈之術！");
+  beam(p, PARTICLES["水"], 10); burst(p, PARTICLES["水"], 32, 2); p.sendMessage("§9水遁·水龍彈之術！");
 }
 
 function castClone(p) {
@@ -173,7 +173,7 @@ function castClone(p) {
     c.nameTag = "§d影分身§r"; c.addTag("nrt_clone"); c.setDynamicProperty("nrt:owner", p.id);
     system.runTimeout(() => { try { c.kill(); } catch {} }, 600);
   }
-  p.sendMessage("§d影分身之術！");
+  burst(p, "minecraft:basic_smoke_particle", 40, 2); p.sendMessage("§d影分身之術！");
 }
 function castTeleport(p) {
   if (!spend(p, 15)) return;
@@ -201,7 +201,7 @@ function castRasengan(p) {
     e.applyKnockback(d.x, d.z, 3, 0.8);
   }
   p.runCommand("particle minecraft:basic_smoke_particle ~ ~1 ~");
-  p.sendMessage("§a風遁·螺旋丸！");
+  spiral(p, "minecraft:enchanting_table_particle"); burst(p, "minecraft:basic_smoke_particle", 30, 1.8); p.sendMessage("§a風遁·螺旋丸！");
 }
 function castWall(p) {
   if (!spend(p, 15, "土")) return;
@@ -212,7 +212,7 @@ function castWall(p) {
     const z = Math.abs(d.x) > Math.abs(d.z) ? bz + i : bz;
     try { p.dimension.getBlock({ x, y: by + y, z }).setType("minecraft:dirt"); } catch {}
   }
-  p.sendMessage("§6土遁·土流壁！");
+  burst(p, PARTICLES["土"], 20, 2.5, 3); p.sendMessage("§6土遁·土流壁！");
 }
 function mission(p) {
   if (get(p, "mission_need", 0) > 0) { p.sendMessage(`§e進行中任務：擊殺 ${get(p, "mission_need", 0)} 個生物（${get(p, "mission_done", 0)}/${get(p, "mission_need", 0)}）`); return; }
@@ -306,12 +306,12 @@ function castSpecial(p, kind) {
   if (kind === "jump") { p.applyImpulse({ x: 0, y: 0.9, z: 0 }); p.sendMessage("§a忍者跳！"); }
   else if (kind === "waterwalk") { const on = !get(p, "waterwalk", false); set(p, "waterwalk", on); p.sendMessage(on ? "§9水上行走開啟" : "§7水上行走關閉"); }
   else if (kind === "substitute") { if (!spend(p, 10)) return; const d = p.getViewDirection(); p.teleport({ x: p.location.x - d.x * 5, y: p.location.y + 1, z: p.location.z - d.z * 5 }); p.runCommand("particle minecraft:basic_smoke_particle ~ ~1 ~"); p.sendMessage("§e替身術！"); }
-  else if (kind === "gates") { if (!spend(p, 30)) return; p.addEffect("speed", 400, { amplifier: 3 }); p.addEffect("strength", 400, { amplifier: 2 }); p.applyDamage(4, { cause: "magic" }); p.sendMessage("§c八門遁甲·開門！力量暴增但身體受損。"); }
+  else if (kind === "gates") { if (!spend(p, 30)) return; p.addEffect("speed", 400, { amplifier: 3 }); p.addEffect("strength", 400, { amplifier: 2 }); p.applyDamage(4, { cause: "magic" }); burst(p, "minecraft:basic_flame_particle", 48, 1.5, 2.5); p.sendMessage("§c八門遁甲·開門！力量暴增但身體受損。"); }
   else if (kind === "hiraishin") { if (!spend(p, 20)) return; const hit = p.getBlockFromViewDirection({ maxDistance: 32 }); if (hit) { const b = hit.block.location; p.teleport({ x: b.x + 0.5, y: b.y + 1, z: b.z + 0.5 }); p.sendMessage("§e飛雷神之術！"); } }
-  else if (kind === "sage") { if (!spend(p, 40)) return; p.addEffect("strength", 600, { amplifier: 1 }); p.addEffect("resistance", 600, { amplifier: 1 }); p.addEffect("regeneration", 600, { amplifier: 0 }); set(p, "chakra", maxChakra(p)); p.sendMessage("§a仙人模式！查克拉全滿。"); }
+  else if (kind === "sage") { if (!spend(p, 40)) return; p.addEffect("strength", 600, { amplifier: 1 }); p.addEffect("resistance", 600, { amplifier: 1 }); p.addEffect("regeneration", 600, { amplifier: 0 }); set(p, "chakra", maxChakra(p)); spiral(p, "minecraft:enchanting_table_particle"); burst(p, "minecraft:basic_flame_particle", 24, 1.5); p.sendMessage("§a仙人模式！查克拉全滿。"); }
   else if (kind === "heal") { if (!spend(p, 25)) return; p.addEffect("regeneration", 200, { amplifier: 2 }); p.sendMessage("§d醫療忍術，傷勢恢復中。"); }
-  else if (kind === "susanoo") { if (get(p, "clan", "") !== "宇智波") { p.sendMessage("§7只有宇智波一族能使用須佐能乎。"); return; } if (!spend(p, 50)) return; p.addEffect("resistance", 400, { amplifier: 3 }); p.addEffect("strength", 400, { amplifier: 2 }); p.sendMessage("§5須佐能乎！"); }
-  else if (kind === "kurama") { if (!get(p, "jinchuriki", false)) { p.sendMessage("§7你還不是人柱力：擊敗九尾後封印即可成為人柱力。"); return; } p.addEffect("speed", 600, { amplifier: 2 }); p.addEffect("strength", 600, { amplifier: 2 }); set(p, "chakra", maxChakra(p) * 2); p.sendMessage("§c九尾查克拉模式！"); }
+  else if (kind === "susanoo") { if (get(p, "clan", "") !== "宇智波") { p.sendMessage("§7只有宇智波一族能使用須佐能乎。"); return; } if (!spend(p, 50)) return; p.addEffect("resistance", 400, { amplifier: 3 }); p.addEffect("strength", 400, { amplifier: 2 }); burst(p, "minecraft:mob_portal", 64, 3, 4); p.sendMessage("§5須佐能乎！"); }
+  else if (kind === "kurama") { if (!get(p, "jinchuriki", false)) { p.sendMessage("§7你還不是人柱力：擊敗九尾後封印即可成為人柱力。"); return; } p.addEffect("speed", 600, { amplifier: 2 }); p.addEffect("strength", 600, { amplifier: 2 }); set(p, "chakra", maxChakra(p) * 2); spiral(p, "minecraft:basic_flame_particle"); burst(p, "minecraft:basic_flame_particle", 48, 2, 2.5); p.sendMessage("§c九尾查克拉模式！"); }
   else if (kind === "dna") { const others = NATURES.filter(n => n !== get(p, "nature", "") && n !== get(p, "nature2", "")); if (!others.length) { p.sendMessage("§7已擁有全部屬性。"); return; } const n = others[Math.floor(Math.random() * others.length)]; if (!get(p, "nature2", "")) set(p, "nature2", n); p.sendMessage(`§2DNA移植成功！獲得${n}遁屬性。`); }
 }
 
@@ -342,7 +342,7 @@ function castGeneric(p, name) {
       if (nature === "封") { e.addEffect("slowness", 300, { amplifier: 4 }); e.addEffect("weakness", 300, { amplifier: 3 }); }
     }
   }
-  p.sendMessage(`§b${name}！`);
+  burst(p, PARTICLES[nature] || "minecraft:basic_smoke_particle", 32, 2); beam(p, PARTICLES[nature] || "minecraft:basic_smoke_particle", range || 6); p.sendMessage(`§b${name}！`);
 }
 const WEAPONS = { "手裏劍": "shuriken", "起爆符": "explosive", "草薙劍": "sword" };
 function useWeapon(p, name) {
@@ -350,6 +350,26 @@ function useWeapon(p, name) {
   if (name === "手裏劍") { const a = p.dimension.spawnEntity("minecraft:arrow", { x: p.location.x, y: p.location.y + 1.5, z: p.location.z }); a.applyImpulse({ x: d.x * 2, y: d.y * 2, z: d.z * 2 }); }
   else if (name === "起爆符") { const hit = p.getBlockFromViewDirection({ maxDistance: 16 }); if (hit) { const b = hit.block.location; p.dimension.createExplosion(b, 3, { causesFire: true, breaksBlocks: false, source: p }); } }
   else if (name === "草薙劍") { for (const e of p.dimension.getEntities({ location: p.location, maxDistance: 4 })) if (e.id !== p.id) e.applyDamage(12 + get(p, "str", 0), { damagingEntity: p, cause: "entityAttack" }); p.sendMessage("§f草薙劍斬擊！"); }
+}
+
+const PARTICLES = { "火": "minecraft:basic_flame_particle", "水": "minecraft:water_splash_particle", "雷": "minecraft:electric_spark_particle", "風": "minecraft:basic_smoke_particle", "土": "minecraft:explosion_particle", "幻": "minecraft:mob_portal", "封": "minecraft:enchanting_table_particle" };
+function burst(p, particle, count = 24, radius = 1.2, height = 2) {
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2;
+    try { p.dimension.spawnParticle(particle, { x: p.location.x + Math.cos(a) * radius, y: p.location.y + (i % 5) * (height / 5), z: p.location.z + Math.sin(a) * radius }); } catch {}
+  }
+}
+function spiral(p, particle) {
+  for (let i = 0; i < 36; i++) {
+    const a = i * 0.6, r = 0.3 + i * 0.03;
+    try { p.dimension.spawnParticle(particle, { x: p.location.x + Math.cos(a) * r, y: p.location.y + 0.2 + i * 0.05, z: p.location.z + Math.sin(a) * r }); } catch {}
+  }
+}
+function beam(p, particle, dist = 10) {
+  const d = p.getViewDirection();
+  for (let i = 1; i <= dist; i++) {
+    try { p.dimension.spawnParticle(particle, { x: p.location.x + d.x * i, y: p.location.y + 1.2 + d.y * i, z: p.location.z + d.z * i }); } catch {}
+  }
 }
 
 world.afterEvents.itemUse.subscribe((e) => {
