@@ -38,11 +38,12 @@ function giveKit(p) {
   give(p, "minecraft:wind_charge", "§a風遁·螺旋丸§r");
   give(p, "minecraft:dirt", "§6土遁·土流壁§r");
   give(p, "minecraft:map", "§e任務卷軸§r");
+  give(p, "minecraft:totem_of_undying", "§c叛忍召喚卷軸§r");
 }
 
 world.afterEvents.playerSpawn.subscribe((e) => {
   const p = e.player;
-  if (get(p, "given", false) && !get(p, "given_v04", false)) { set(p, "given_v04", true); give(p, "minecraft:wind_charge", "§a風遁·螺旋丸§r"); give(p, "minecraft:dirt", "§6土遁·土流壁§r"); give(p, "minecraft:map", "§e任務卷軸§r"); }
+  if (get(p, "given", false) && !get(p, "given_v04", false)) { set(p, "given_v04", true); give(p, "minecraft:wind_charge", "§a風遁·螺旋丸§r"); give(p, "minecraft:dirt", "§6土遁·土流壁§r"); give(p, "minecraft:map", "§e任務卷軸§r"); give(p, "minecraft:totem_of_undying", "§c叛忍召喚卷軸§r"); }
   if (get(p, "given", false) && !get(p, "given_v03", false)) { set(p, "given_v03", true); give(p, "minecraft:ender_pearl", "§f瞬身之術§r"); give(p, "minecraft:spider_eye", "§4氏族瞳術§r"); }
   if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "given_v04", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
 });
