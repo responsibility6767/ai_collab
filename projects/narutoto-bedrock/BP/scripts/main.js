@@ -42,6 +42,10 @@ const ITEMS = {
   "§e三代火影召喚§r": "hiruzen",
   "§c我愛羅尾獸化§r": "gaara",
   "§5有名忍者召喚§r": "famous",
+  "§6劇情卷軸§r": "story",
+  "§a修行之葉§r": "training",
+  "§c尾獸外衣§r": "cloak",
+  "§5咒印§r": "curse",
 };
 
 function get(p, k, d) { const v = p.getDynamicProperty("nrt:" + k); return v === undefined ? d : v; }
@@ -86,6 +90,10 @@ function giveKit(p) {
 
 world.afterEvents.playerSpawn.subscribe((e) => {
   const p = e.player;
+  if (get(p, "given", false) && !get(p, "given_v13", false)) { set(p, "given_v13", true);
+    give(p, "minecraft:book", "§6劇情卷軸§r"); give(p, "minecraft:oak_leaves", "§a修行之葉§r");
+    give(p, "minecraft:blaze_rod", "§c尾獸外衣§r"); give(p, "minecraft:purple_dye", "§5咒印§r");
+    p.sendMessage("§a國外模組靈感加入：劇情章節、修行、尾獸外衣、咒印、血繼限界隨機。"); }
   if (get(p, "given", false) && !get(p, "given_v12", false)) { set(p, "given_v12", true);
     for (const n of Object.keys(JUTSU)) give(p, "minecraft:paper", n);
     give(p, "minecraft:netherite_ingot", "§5有名忍者召喚§r");
@@ -108,7 +116,7 @@ world.afterEvents.playerSpawn.subscribe((e) => {
   if (get(p, "given", false) && !get(p, "given_v05", false)) { set(p, "given_v05", true); give(p, "minecraft:nether_star", "§5氏族秘術§r"); give(p, "minecraft:feather", "§2風遁·大突破§r"); give(p, "minecraft:stone", "§6土遁·裂地掌§r"); give(p, "minecraft:bell", "§e忍者老師召喚§r"); }
   if (get(p, "given", false) && !get(p, "given_v04", false)) { set(p, "given_v04", true); give(p, "minecraft:wind_charge", "§a風遁·螺旋丸§r"); give(p, "minecraft:dirt", "§6土遁·土流壁§r"); give(p, "minecraft:map", "§e任務卷軸§r"); give(p, "minecraft:totem_of_undying", "§c叛忍召喚卷軸§r"); }
   if (get(p, "given", false) && !get(p, "given_v03", false)) { set(p, "given_v03", true); give(p, "minecraft:ender_pearl", "§f瞬身之術§r"); give(p, "minecraft:spider_eye", "§4氏族瞳術§r"); }
-  if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "given_v04", true); set(p, "given_v05", true); set(p, "given_v06", true); set(p, "given_v07", true); set(p, "given_v08", true); set(p, "given_v09", true); set(p, "given_v10", true); set(p, "given_v11", true); set(p, "given_v12", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
+  if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "given_v04", true); set(p, "given_v05", true); set(p, "given_v06", true); set(p, "given_v07", true); set(p, "given_v08", true); set(p, "given_v09", true); set(p, "given_v10", true); set(p, "given_v11", true); set(p, "given_v12", true); set(p, "given_v13", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
 });
 
 function chooseClan(p) {
@@ -118,6 +126,8 @@ function chooseClan(p) {
   set(p, "village", village);
   const nature = Math.random() < 0.1 ? "無" : NATURES[Math.floor(Math.random() * NATURES.length)];
   set(p, "clan", clan); set(p, "nature", nature);
+  const kekkei = Math.random() < 0.25 ? ["冰遁","熔遁","沸遁","木遁","磁遁"][Math.floor(Math.random()*5)] : "無";
+  set(p, "kekkei", kekkei); if (kekkei !== "無") p.sendMessage(`§d覺醒血繼限界：${kekkei}！`);
   p.sendMessage(`§a命運決定！你出生於${village}，成為${clan}一族的忍者，查克拉屬性：${nature}遁！長按忍術物品施放，長按忍者面板查看狀態。`);
 }
 
@@ -351,6 +361,10 @@ function castSpecial(p, kind) {
   else if (kind === "hiruzen") { const b=p.dimension.spawnEntity("nrt:ninja",{x:p.location.x+3,y:p.location.y,z:p.location.z}); b.nameTag="§e三代火影§r"; b.addTag("nrt_clone"); b.setDynamicProperty("nrt:owner",p.id); p.sendMessage("§e三代火影前來助戰！"); }
   else if (kind === "gaara") { const b=p.dimension.spawnEntity("nrt:shukaku",{x:p.location.x+8,y:p.location.y,z:p.location.z}); b.nameTag="§c我愛羅·尾獸化§r"; b.addTag("nrt_biju"); p.sendMessage("§c我愛羅尾獸化，守鶴現身！"); }
   else if (kind === "famous") { const names = Object.keys(FAMOUS); const name = names[Math.floor(Math.random() * names.length)]; const [str, res] = FAMOUS[name]; const b = p.dimension.spawnEntity("nrt:ninja", { x: p.location.x + 6, y: p.location.y, z: p.location.z }); b.nameTag = `§5${name}§r`; b.addTag("nrt_boss"); b.addEffect("strength", 999999, { amplifier: str }); b.addEffect("resistance", 999999, { amplifier: res }); burst(p, "minecraft:mob_portal", 40, 2.5); p.sendMessage(`§5${name}出現了！擊敗得大量經驗。`); }
+  else if (kind === "story") { const ch = get(p, "chapter", 1); const arcs = ["忍者學校畢業","波之國再不斬","中忍考試","木葉崩潰","佐助奪回","風影奪還","曉討伐","佩恩襲擊","五影會談","忍界大戰","輝夜決戰","終末之谷"]; const arc = arcs[Math.min(ch-1, arcs.length-1)]; const b = p.dimension.spawnEntity("nrt:ninja", { x: p.location.x + 6, y: p.location.y, z: p.location.z }); b.nameTag = `§6劇情${ch}：${arc}§r`; b.addTag("nrt_story"); b.addEffect("strength", 999999, { amplifier: Math.min(4, Math.floor(ch/3)) }); set(p, "chapter", ch + 1); p.sendMessage(`§6劇情第${ch}章「${arc}」開始！擊敗對手推進劇情。`); }
+  else if (kind === "training") { const t = get(p, "training", 0) + 1; set(p, "training", t); set(p, "xp", get(p, "xp", 0) + 5); burst(p, "minecraft:enchanting_table_particle", 16, 1); p.sendMessage(`§a修行 ${t} 次，忍者經驗 +5。${t % 10 === 0 ? "查克拉控制提升！" : ""}`); if (t % 10 === 0) set(p, "cha", get(p, "cha", 0) + 1); }
+  else if (kind === "cloak") { if (!get(p, "jinchuriki", false)) { p.sendMessage("§7需要先成為人柱力。"); return; } const tails = Math.min(9, 1 + Math.floor(get(p, "level", 1) / 5)); p.addEffect("speed", 600, { amplifier: 2 }); p.addEffect("strength", 600, { amplifier: Math.min(4, tails) }); spiral(p, "minecraft:basic_flame_particle"); p.sendMessage(`§c尾獸外衣 ${tails} 尾形態！`); }
+  else if (kind === "curse") { if (!spend(p, 20)) return; p.addEffect("strength", 400, { amplifier: 2 }); p.addEffect("speed", 400, { amplifier: 2 }); p.applyDamage(6, { cause: "magic" }); burst(p, "minecraft:mob_portal", 40, 1.5); p.sendMessage("§5咒印解放！力量暴增但侵蝕身體。"); }
   else if (kind === "lock") { const hit = p.getEntitiesFromViewDirection({ maxDistance: 32 })[0]; if (hit) { hit.entity.addEffect("glowing", 400, { amplifier: 0 }); p.sendMessage(`§c已鎖定 ${hit.entity.nameTag || hit.entity.typeId}`); } else p.sendMessage("§7準星沒有目標。"); }
   else if (kind === "dna") { const others = NATURES.filter(n => n !== get(p, "nature", "") && n !== get(p, "nature2", "")); if (!others.length) { p.sendMessage("§7已擁有全部屬性。"); return; } const n = others[Math.floor(Math.random() * others.length)]; if (!get(p, "nature2", "")) set(p, "nature2", n); p.sendMessage(`§2DNA移植成功！獲得${n}遁屬性。`); }
 }
@@ -473,7 +487,7 @@ world.afterEvents.itemUse.subscribe((e) => {
   else if (kind === "kyubi") summonKyubi(p);
   else if (kind === "biju") summonBiju(p);
   else if (kind === "akatsuki") summonAkatsuki(p);
-  else if (["jump","waterwalk","substitute","gates","hiraishin","sage","heal","susanoo","kurama","dna","lock","edo","shiki","orochimaru","hiruzen","gaara","famous"].includes(kind)) castSpecial(p, kind);
+  else if (["jump","waterwalk","substitute","gates","hiraishin","sage","heal","susanoo","kurama","dna","lock","edo","shiki","orochimaru","hiruzen","gaara","famous","story","training","cloak","curse"].includes(kind)) castSpecial(p, kind);
   else if (kind === "potion") { set(p, "chakra", maxChakra(p)); p.sendMessage("§b查克拉全滿！"); }
 });
 
@@ -488,6 +502,7 @@ world.afterEvents.entityDie.subscribe((e) => {
   if (!killer || killer.typeId !== "minecraft:player") return;
   let xp = get(killer, "xp", 0) + (e.deadEntity.hasTag("nrt_kyubi") ? 500 : e.deadEntity.hasTag("nrt_biju") ? 300 : e.deadEntity.hasTag("nrt_akatsuki") ? 80 : e.deadEntity.hasTag("nrt_boss") ? 100 : 10), lv = get(killer, "level", 1);
   while (xp >= lv * 100) { xp -= lv * 100; lv++; set(killer, "points", get(killer, "points", 0) + 2); set(killer, "attr", get(killer, "attr", 0) + 5); killer.sendMessage(`§6忍者等級提升！目前 ${lv} 等，忍術點 +2，屬性點 +5`);
+    if (lv === 10) killer.sendMessage(`§d瞳術覺醒！${get(killer,"clan","") === "宇智波" ? "寫輪眼" : get(killer,"clan","") === "日向" ? "白眼" : "查克拉感知"}開啟。`);
     if ([5,10,20,30].includes(lv)) killer.sendMessage(`§6通過晉升考試！階級提升為 ${lv>=30?"影":lv>=20?"上忍":lv>=10?"中忍":"下忍"}！`);
     if (lv === 15 && !get(killer, "nature2", "")) { const others = NATURES.filter(n => n !== get(killer, "nature", "")); const n2 = others[Math.floor(Math.random() * others.length)]; set(killer, "nature2", n2); killer.sendMessage(`§a覺醒第二查克拉屬性：${n2}遁！`); } }
   set(killer, "xp", xp); set(killer, "level", lv);
