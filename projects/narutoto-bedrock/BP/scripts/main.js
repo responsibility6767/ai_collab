@@ -22,6 +22,9 @@ const ITEMS = {
   "§e忍者老師召喚§r": "sensei",
   "§a忍者村建造卷軸§r": "village",
   "§c九尾召喚卷軸§r": "kyubi",
+  "§c尾獸召喚卷軸§r": "biju",
+  "§5曉組織召喚卷軸§r": "akatsuki",
+  "§b查克拉藥水§r": "potion",
 };
 
 function get(p, k, d) { const v = p.getDynamicProperty("nrt:" + k); return v === undefined ? d : v; }
@@ -51,15 +54,18 @@ function giveKit(p) {
   give(p, "minecraft:bell", "§e忍者老師召喚§r");
   give(p, "minecraft:structure_block", "§a忍者村建造卷軸§r");
   give(p, "minecraft:dragon_egg", "§c九尾召喚卷軸§r");
+  give(p, "minecraft:egg", "§c尾獸召喚卷軸§r");
+  give(p, "minecraft:banner_pattern", "§5曉組織召喚卷軸§r");
 }
 
 world.afterEvents.playerSpawn.subscribe((e) => {
   const p = e.player;
+  if (get(p, "given", false) && !get(p, "given_v07", false)) { set(p, "given_v07", true); give(p, "minecraft:egg", "§c尾獸召喚卷軸§r"); give(p, "minecraft:banner_pattern", "§5曉組織召喚卷軸§r"); }
   if (get(p, "given", false) && !get(p, "given_v06", false)) { set(p, "given_v06", true); give(p, "minecraft:structure_block", "§a忍者村建造卷軸§r"); give(p, "minecraft:dragon_egg", "§c九尾召喚卷軸§r"); }
   if (get(p, "given", false) && !get(p, "given_v05", false)) { set(p, "given_v05", true); give(p, "minecraft:nether_star", "§5氏族秘術§r"); give(p, "minecraft:feather", "§2風遁·大突破§r"); give(p, "minecraft:stone", "§6土遁·裂地掌§r"); give(p, "minecraft:bell", "§e忍者老師召喚§r"); }
   if (get(p, "given", false) && !get(p, "given_v04", false)) { set(p, "given_v04", true); give(p, "minecraft:wind_charge", "§a風遁·螺旋丸§r"); give(p, "minecraft:dirt", "§6土遁·土流壁§r"); give(p, "minecraft:map", "§e任務卷軸§r"); give(p, "minecraft:totem_of_undying", "§c叛忍召喚卷軸§r"); }
   if (get(p, "given", false) && !get(p, "given_v03", false)) { set(p, "given_v03", true); give(p, "minecraft:ender_pearl", "§f瞬身之術§r"); give(p, "minecraft:spider_eye", "§4氏族瞳術§r"); }
-  if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "given_v04", true); set(p, "given_v05", true); set(p, "given_v06", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
+  if (!get(p, "given", false)) { set(p, "given", true); set(p, "given_v03", true); set(p, "given_v04", true); set(p, "given_v05", true); set(p, "given_v06", true); set(p, "given_v07", true); set(p, "chakra", 100); set(p, "level", 1); set(p, "xp", 0); set(p, "points", 0); giveKit(p); p.sendMessage("§6歡迎來到忍者世界！長按「忍者之書」隨機決定氏族與屬性。"); }
 });
 
 function chooseClan(p) {
@@ -80,10 +86,14 @@ function panel(p) {
     .button(get(p, "learned_clone", false) ? "影分身之術（已學會）" : "學習影分身之術（2 忍術點）")
     .button("分配屬性點：力量 +1（1 屬性點）")
     .button("重抽氏族與屬性（3 忍術點）")
+    .button("商店：買查克拉藥水（100$）")
+    .button("商店：買忍術點（500$）")
     .button("關閉").show(p).then(r => {
       if (r.canceled) return;
       if (r.selection === 1) { const a = get(p, "attr", 0); if (a < 1) { p.sendMessage("§c屬性點不足"); return; } set(p, "attr", a - 1); set(p, "str", get(p, "str", 0) + 1); p.sendMessage(`§a力量提升！目前力量加成 ${get(p, "str", 0)}`); return; }
       if (r.selection === 2) { const pts2 = get(p, "points", 0); if (pts2 < 3) { p.sendMessage("§c忍術點不足（需要 3 點）"); return; } set(p, "points", pts2 - 3); set(p, "clan", ""); set(p, "nature", ""); chooseClan(p); return; }
+      if (r.selection === 3) { const m = get(p, "money", 0); if (m < 100) { p.sendMessage("§c金錢不足（需要 100$）"); return; } set(p, "money", m - 100); give(p, "minecraft:potion", "§b查克拉藥水§r"); p.sendMessage("§a買到查克拉藥水，長按使用回復全部查克拉。"); return; }
+      if (r.selection === 4) { const m = get(p, "money", 0); if (m < 500) { p.sendMessage("§c金錢不足（需要 500$）"); return; } set(p, "money", m - 500); set(p, "points", get(p, "points", 0) + 1); p.sendMessage("§a忍術點 +1"); return; }
       if (r.selection !== 0) return;
       if (get(p, "learned_clone", false)) return;
       const pts = get(p, "points", 0);
@@ -247,6 +257,23 @@ function summonKyubi(p) {
   p.sendMessage("§c九尾出現了！擊敗它獲得 500 經驗、1000$ 與忍術點。");
 }
 
+const BIJU = ["一尾守鶴","二尾又旅","三尾磯撫","四尾孫悟空","五尾穆王","六尾犀犬","七尾重明","八尾牛鬼"];
+function summonBiju(p) {
+  const name = BIJU[Math.floor(Math.random() * BIJU.length)];
+  const b = p.dimension.spawnEntity("minecraft:ravager", { x: p.location.x + 8, y: p.location.y, z: p.location.z });
+  b.nameTag = `§c${name}§r`; b.addTag("nrt_biju");
+  b.addEffect("strength", 999999, { amplifier: 1 });
+  p.sendMessage(`§c${name}出現了！擊敗得 300 經驗與 600$。`);
+}
+function summonAkatsuki(p) {
+  for (let i = 0; i < 3; i++) {
+    const b = p.dimension.spawnEntity("minecraft:zombie", { x: p.location.x + 5 + i * 2, y: p.location.y, z: p.location.z + i });
+    b.nameTag = "§5曉組織成員§r"; b.addTag("nrt_akatsuki");
+    b.addEffect("speed", 999999, { amplifier: 1 }); b.addEffect("strength", 999999, { amplifier: 1 });
+  }
+  p.sendMessage("§5曉組織來襲！擊敗每名成員得 80 經驗。");
+}
+
 world.afterEvents.itemUse.subscribe((e) => {
   const kind = ITEMS[e.itemStack.nameTag]; if (!kind) return;
   const p = e.source;
@@ -268,6 +295,9 @@ world.afterEvents.itemUse.subscribe((e) => {
   else if (kind === "sensei") summonSensei(p);
   else if (kind === "village") buildVillage(p);
   else if (kind === "kyubi") summonKyubi(p);
+  else if (kind === "biju") summonBiju(p);
+  else if (kind === "akatsuki") summonAkatsuki(p);
+  else if (kind === "potion") { set(p, "chakra", maxChakra(p)); p.sendMessage("§b查克拉全滿！"); }
 });
 
 world.afterEvents.entityDie.subscribe((e) => {
@@ -279,11 +309,12 @@ world.afterEvents.entityDie.subscribe((e) => {
   }
   const killer = e.damageSource.damagingEntity;
   if (!killer || killer.typeId !== "minecraft:player") return;
-  let xp = get(killer, "xp", 0) + (e.deadEntity.hasTag("nrt_kyubi") ? 500 : e.deadEntity.hasTag("nrt_boss") ? 100 : 10), lv = get(killer, "level", 1);
+  let xp = get(killer, "xp", 0) + (e.deadEntity.hasTag("nrt_kyubi") ? 500 : e.deadEntity.hasTag("nrt_biju") ? 300 : e.deadEntity.hasTag("nrt_akatsuki") ? 80 : e.deadEntity.hasTag("nrt_boss") ? 100 : 10), lv = get(killer, "level", 1);
   while (xp >= lv * 100) { xp -= lv * 100; lv++; set(killer, "points", get(killer, "points", 0) + 2); set(killer, "attr", get(killer, "attr", 0) + 5); killer.sendMessage(`§6忍者等級提升！目前 ${lv} 等，忍術點 +2，屬性點 +5`);
+    if ([5,10,20,30].includes(lv)) killer.sendMessage(`§6通過晉升考試！階級提升為 ${lv>=30?"影":lv>=20?"上忍":lv>=10?"中忍":"下忍"}！`);
     if (lv === 15 && !get(killer, "nature2", "")) { const others = NATURES.filter(n => n !== get(killer, "nature", "")); const n2 = others[Math.floor(Math.random() * others.length)]; set(killer, "nature2", n2); killer.sendMessage(`§a覺醒第二查克拉屬性：${n2}遁！`); } }
   set(killer, "xp", xp); set(killer, "level", lv);
-  set(killer, "money", get(killer, "money", 0) + (e.deadEntity.hasTag("nrt_kyubi") ? 1000 : 10));
+  set(killer, "money", get(killer, "money", 0) + (e.deadEntity.hasTag("nrt_kyubi") ? 1000 : e.deadEntity.hasTag("nrt_biju") ? 600 : 10));
   if (e.deadEntity.hasTag("nrt_kyubi")) { set(killer, "points", get(killer, "points", 0) + 5); killer.sendMessage("§6擊敗九尾！忍術點 +5"); }
   const need = get(killer, "mission_need", 0);
   if (need > 0) { const done = get(killer, "mission_done", 0) + 1; set(killer, "mission_done", done);
