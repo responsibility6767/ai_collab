@@ -221,7 +221,7 @@ function mission(p) {
   p.sendMessage(`§a接下任務：擊殺 ${need} 個生物，完成獎勵 200$ 與 50 經驗。`);
 }
 function summonBoss(p) {
-  const b = p.dimension.spawnEntity("minecraft:zombie", { x: p.location.x + 5, y: p.location.y, z: p.location.z });
+  const b = p.dimension.spawnEntity("nrt:ninja", { x: p.location.x + 5, y: p.location.y, z: p.location.z });
   b.nameTag = "§c叛忍§r"; b.addTag("nrt_boss");
   b.addEffect("speed", 999999, { amplifier: 1 }); b.addEffect("strength", 999999, { amplifier: 1 });
   p.sendMessage("§c叛忍出現了！擊敗他獲得大量經驗與金錢。");
@@ -279,7 +279,7 @@ function buildVillage(p) {
   p.sendMessage("§a忍者村建造完成！三棟小屋、村門與道路。");
 }
 function summonKyubi(p) {
-  const b = p.dimension.spawnEntity("minecraft:warden", { x: p.location.x + 8, y: p.location.y, z: p.location.z });
+  const b = p.dimension.spawnEntity("nrt:kyubi", { x: p.location.x + 8, y: p.location.y, z: p.location.z });
   b.nameTag = "§c九尾§r"; b.addTag("nrt_kyubi");
   b.addEffect("strength", 999999, { amplifier: 2 }); b.addEffect("resistance", 999999, { amplifier: 1 });
   p.sendMessage("§c九尾出現了！擊敗它獲得 500 經驗、1000$ 與忍術點。");
@@ -295,7 +295,7 @@ function summonBiju(p) {
 }
 function summonAkatsuki(p) {
   for (let i = 0; i < 3; i++) {
-    const b = p.dimension.spawnEntity("minecraft:zombie", { x: p.location.x + 5 + i * 2, y: p.location.y, z: p.location.z + i });
+    const b = p.dimension.spawnEntity("nrt:ninja", { x: p.location.x + 5 + i * 2, y: p.location.y, z: p.location.z + i });
     b.nameTag = "§5曉組織成員§r"; b.addTag("nrt_akatsuki");
     b.addEffect("speed", 999999, { amplifier: 1 }); b.addEffect("strength", 999999, { amplifier: 1 });
   }
