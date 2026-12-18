@@ -39,7 +39,7 @@ const ITEMS = {
 
 function get(p, k, d) { const v = p.getDynamicProperty("nrt:" + k); return v === undefined ? d : v; }
 function set(p, k, v) { p.setDynamicProperty("nrt:" + k, v); }
-function maxChakra(p) { return 100 + (get(p, "level", 1) - 1) * 20; }
+function maxChakra(p) { return 100 + (get(p, "level", 1) - 1) * 20 + get(p, "cha", 0) * 20; }
 
 function give(p, typeId, name) {
   const it = new ItemStack(typeId, 1); it.nameTag = name;
@@ -97,7 +97,7 @@ function chooseClan(p) {
   const clan = CLANS[Math.floor(Math.random() * CLANS.length)];
   const village = ["木葉村","砂隱村","霧隱村","雲隱村","岩隱村"][Math.floor(Math.random() * 5)];
   set(p, "village", village);
-  const nature = NATURES[Math.floor(Math.random() * NATURES.length)];
+  const nature = Math.random() < 0.1 ? "無" : NATURES[Math.floor(Math.random() * NATURES.length)];
   set(p, "clan", clan); set(p, "nature", nature);
   p.sendMessage(`§a命運決定！你出生於${village}，成為${clan}一族的忍者，查克拉屬性：${nature}遁！長按忍術物品施放，長按忍者面板查看狀態。`);
 }
@@ -108,20 +108,27 @@ function panel(p) {
   const res = Math.min(4, Math.floor(lv / 10));
   const rank = lv >= 30 ? "影" : lv >= 20 ? "上忍" : lv >= 10 ? "中忍" : lv >= 5 ? "下忍" : "忍者學校學生";
   new ActionFormData().title("忍者面板")
-    .body(`氏族：${clan}\n屬性：${nature}遁\n等級：${lv}（經驗 ${xp}/${lv * 100}）\n查克拉：${Math.floor(get(p, "chakra", 100))}/${maxChakra(p)}\n忍術點：${pts}　屬性點：${get(p, "attr", 0)}\n階級：${rank}　金錢：${get(p, "money", 0)}$\n抗性：${res}　力量加成：${get(p, "str", 0)}\n\n擊殺生物獲得忍者經驗，升級得忍術點與屬性點。`)
+    .body(`氏族：${clan}\n屬性：${nature}遁\n等級：${lv}（經驗 ${xp}/${lv * 100}）\n查克拉：${Math.floor(get(p, "chakra", 100))}/${maxChakra(p)}\n忍術點：${pts}　屬性點：${get(p, "attr", 0)}\n階級：${rank}　金錢：${get(p, "money", 0)}$\n抗性：${res}\n體術 ${get(p,"str",0)} 忍術 ${get(p,"nin",0)} 瞳術 ${get(p,"dou",0)} 智力 ${get(p,"int",0)} 查克拉 ${get(p,"cha",0)}\n\n擊殺生物獲得忍者經驗，升級得忍術點與屬性點。`)
     .button(get(p, "learned_clone", false) ? "影分身之術（已學會）" : "學習影分身之術（2 忍術點）")
-    .button("分配屬性點：力量 +1（1 屬性點）")
+    .button("分配：體術 +1（近戰傷害）")
+    .button("分配：忍術 +1（忍術傷害）")
+    .button("分配：瞳術 +1（瞳術持續）")
+    .button("分配：智力 +1（學高級忍術）")
+    .button("分配：查克拉 +1（上限+20）")
     .button("重抽氏族與屬性（3 忍術點）")
     .button("商店：買查克拉藥水（100$）")
     .button("商店：買忍術點（500$）")
     .button("商店：買DNA注射器（800$）")
     .button("關閉").show(p).then(r => {
       if (r.canceled) return;
-      if (r.selection === 1) { const a = get(p, "attr", 0); if (a < 1) { p.sendMessage("§c屬性點不足"); return; } set(p, "attr", a - 1); set(p, "str", get(p, "str", 0) + 1); p.sendMessage(`§a力量提升！目前力量加成 ${get(p, "str", 0)}`); return; }
-      if (r.selection === 2) { const pts2 = get(p, "points", 0); if (pts2 < 3) { p.sendMessage("§c忍術點不足（需要 3 點）"); return; } set(p, "points", pts2 - 3); set(p, "clan", ""); set(p, "nature", ""); chooseClan(p); return; }
-      if (r.selection === 3) { const m = get(p, "money", 0); if (m < 100) { p.sendMessage("§c金錢不足（需要 100$）"); return; } set(p, "money", m - 100); give(p, "minecraft:potion", "§b查克拉藥水§r"); p.sendMessage("§a買到查克拉藥水，長按使用回復全部查克拉。"); return; }
-      if (r.selection === 4) { const m = get(p, "money", 0); if (m < 500) { p.sendMessage("§c金錢不足（需要 500$）"); return; } set(p, "money", m - 500); set(p, "points", get(p, "points", 0) + 1); p.sendMessage("§a忍術點 +1"); return; }
-      if (r.selection === 5) { const m = get(p, "money", 0); if (m < 800) { p.sendMessage("§c金錢不足（需要 800$）"); return; } set(p, "money", m - 800); give(p, "minecraft:stick", "§2DNA注射器§r"); p.sendMessage("§a買到DNA注射器，長按使用獲得新屬性。"); return; }
+      if (r.selection >= 1 && r.selection <= 5) { const a = get(p, "attr", 0); if (a < 1) { p.sendMessage("§c屬性點不足"); return; } set(p, "attr", a - 1);
+        const keys = ["str", "nin", "dou", "int", "cha"]; const names = ["體術", "忍術", "瞳術", "智力", "查克拉"];
+        const k = keys[r.selection - 1]; set(p, k, get(p, k, 0) + 1);
+        p.sendMessage(`§a${names[r.selection - 1]}提升！目前 ${get(p, k, 0)}`); return; }
+      if (r.selection === 6) { const pts2 = get(p, "points", 0); if (pts2 < 3) { p.sendMessage("§c忍術點不足（需要 3 點）"); return; } set(p, "points", pts2 - 3); set(p, "clan", ""); set(p, "nature", ""); chooseClan(p); return; }
+      if (r.selection === 7) { const m = get(p, "money", 0); if (m < 100) { p.sendMessage("§c金錢不足（需要 100$）"); return; } set(p, "money", m - 100); give(p, "minecraft:potion", "§b查克拉藥水§r"); p.sendMessage("§a買到查克拉藥水，長按使用回復全部查克拉。"); return; }
+      if (r.selection === 8) { const m = get(p, "money", 0); if (m < 500) { p.sendMessage("§c金錢不足（需要 500$）"); return; } set(p, "money", m - 500); set(p, "points", get(p, "points", 0) + 1); p.sendMessage("§a忍術點 +1"); return; }
+      if (r.selection === 9) { const m = get(p, "money", 0); if (m < 800) { p.sendMessage("§c金錢不足（需要 800$）"); return; } set(p, "money", m - 800); give(p, "minecraft:stick", "§2DNA注射器§r"); p.sendMessage("§a買到DNA注射器，長按使用獲得新屬性。"); return; }
       if (r.selection !== 0) return;
       if (get(p, "learned_clone", false)) return;
       const pts = get(p, "points", 0);
@@ -326,6 +333,8 @@ const JUTSU = {
 };
 function castGeneric(p, name) {
   const [nature, cost, dmg, range] = JUTSU[name];
+  const needInt = dmg >= 20 ? 20 : dmg >= 14 ? 15 : dmg >= 10 ? 10 : 0;
+  if (get(p, "int", 0) < needInt) { p.sendMessage(`§c智力不足：此忍術需要智力 ${needInt}（目前 ${get(p, "int", 0)}），在面板分配屬性點。`); return; }
   if (!spend(p, cost, nature)) return;
   if (name.startsWith("通靈術")) {
     const type = name.includes("蛤蟆") ? "minecraft:frog" : name.includes("萬蛇") ? "minecraft:ravager" : "minecraft:slime";
@@ -335,7 +344,7 @@ function castGeneric(p, name) {
   } else {
     for (const e of p.dimension.getEntities({ location: p.location, maxDistance: range })) {
       if (e.id === p.id || e.hasTag("nrt_clone")) continue;
-      e.applyDamage(dmg + get(p, "str", 0), { damagingEntity: p, cause: "magic" });
+      e.applyDamage(dmg + get(p, "nin", 0), { damagingEntity: p, cause: "magic" });
       if (nature === "火") e.setOnFire(5);
       if (nature === "雷") e.addEffect("slowness", 60, { amplifier: 2 });
       if (nature === "幻") e.addEffect("blindness", 200, { amplifier: 0 });
